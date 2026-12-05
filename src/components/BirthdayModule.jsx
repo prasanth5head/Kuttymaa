@@ -16,7 +16,7 @@ import {
 } from "@mui/material";
 import CakeIcon from "@mui/icons-material/Cake";
 import CelebrationIcon from "@mui/icons-material/Celebration";
-import PlayCircleOutlineIcon from "@mui/icons-material/PlayCircleOutline";
+import PlayCircleIcon from "@mui/icons-material/PlayCircle";
 import PhotoLibraryIcon from "@mui/icons-material/PhotoLibrary";
 import AutoStoriesIcon from "@mui/icons-material/AutoStories";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
@@ -520,7 +520,7 @@ export default function BirthdayModule({ onBeforePlay }) {
       >
         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 1, mb: 2.5 }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <PlayCircleOutlineIcon sx={{ color: "#d81b60", fontSize: 28 }} />
+            <PlayCircleIcon sx={{ color: "#d81b60", fontSize: 28 }} />
             <Typography variant="h5" sx={{ fontFamily: "'Outfit', sans-serif", fontWeight: 700, color: "#ad1457" }}>
               Kuttymaa Birthday Video 🎬
             </Typography>
