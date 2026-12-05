@@ -52,6 +52,9 @@ import AlternateEndings from "./components/AlternateEndings";
 import LastBeforeSleep from "./components/LastBeforeSleep";
 import FinalSecretPage from "./components/FinalSecretPage";
 import NotesVault from "./components/NotesVault";
+import MusicPlayer from "./components/MusicPlayer";
+import BirthdayModule from "./components/BirthdayModule";
+import VideoPlayer from "./components/VideoPlayer";
 import { motion, AnimatePresence } from "framer-motion";
 
 const MotionBox = motion.create(Box);
@@ -262,6 +265,21 @@ const POEMS = [
   { id: 19, title: "Thodakkam", img: "/Poem/Thodakkam.jpeg", text: "Always on my mind." },
   { id: 20, title: "Waiting For All Pleasure", img: "/Poem/Waiting For All Pleasure.jpeg", text: "Love you to the moon and back." },
   { id: 21, title: "Words From My Heart", img: "/Poem/Words From My Heart.jpeg", text: "Everything I do, I do it for you." },
+  { id: 22, title: "Ariyaamai (19.09.2026)", img: "/Poem/Ariyaamai.jpg", text: "அறியாமை...! — மன்னிப்பாயா... காத்திருக்கிறேன் உன் திருவடி சேர... (By Prasanth. P, 19.09.2026)" },
+  { id: 23, title: "Kaanal Kaadhal (27.10.2026)", img: "/Poem/Kaanal Kaadhal.jpg", text: "கானல் காதல் — என் சுவாசமாக நீ மாறதானடி... என் சுவாசத்தை நீ வாங்கவா...! (By Prasanth. P, 27.10.2026)" },
+  { id: 24, title: "Karkaala Kaadhalan (12.08.2026)", img: "/Poem/Karkaala Kaadhalan.jpg", text: "கற்கால காதலன்..! — நீயாவது என்னை முழுமனதாக ஏற்பாயா...! (By Prasanth. P, 12.08.2026)" },
+  { id: 25, title: "Idhu Oru Kaadhalil (29.07.2026)", img: "/Poem/Idhu Oru Kaadhalil.jpg", text: "இது ஒரு காதலில் தொடங்கி... காதலி நீ வருவாயா என் துணையாக...! (By Prasanth. P, 29.07.2026)" },
+  { id: 26, title: "Pizhai Ennum Naan (14.08.2026)", img: "/Poem/Pizhai Ennum Naan.jpg", text: "பிழை என்னும் நான் — என்னில் பிழை என் ஏக்கங்களின் மழை... (By Prasanth. P, 14.08.2026)" },
+  { id: 27, title: "Thanimaiyum Or Amaidhiyum (04.08.2026)", img: "/Poem/Thanimaiyum Or Amaidhiyum.jpg", text: "தனிமையும் ஓர் அமைதியும் — இறைவன் தந்த வழி என்று ஏற்றேன்... (By Prasanth. P, 04.08.2026)" },
+  { id: 28, title: "Uchchi Mudhal Paadham Varai (17.08.2026)", img: "/Poem/Uchchi Mudhal Paadham Varai.jpg", text: "உச்சி முதல் பாதம் வரை... இனியவளே...! (By Prasanth. P, 17.08.2026)" },
+  { id: 29, title: "Aasaiyum Avalum", img: "/Poem/Aasaiyum Avalum.jpg", text: "ஆசையும் அவளும் — அன்பிற்கும் ஆசைக்கும் இவள் ஏணி..." },
+  { id: 30, title: "Adiye...! (Handwritten)", img: "/Poem/Adiye New.jpg", text: "அடியே...! — பேசாமல் இதழ் சுவைப்பேன்..." },
+  { id: 31, title: "Suvaikka Suvaikka (17.08.2026)", img: "/Poem/Suvaikka Suvaikka.jpg", text: "சுவைக்க சுவைக்க வேண்டும் என்கிறேன்... இன்பம் அடைந்தோமடி...! (By Prasanth. P, 17.08.2026)" },
+  { id: 32, title: "Inmugathaval (07.08.2026)", img: "/Poem/Inmugathaval.jpg", text: "இன்முகத்தவள்... — நீ இருக்கையில் ஏனடி குழப்பம் என்னில்...! (By Prasanth. P, 07.08.2026)" },
+  { id: 33, title: "Kanaa Kaangiren (05.10.2026)", img: "/Poem/Kanaa Kaangiren.jpg", text: "கனா காண்கிறேன்...! — எந்நாளும் என்னவள் நீயாக இருக்க என்றும் வேண்டி நிற்கும் உன் அன்பானவன் (By Prasanth. P, 05.10.2026)" },
+  { id: 34, title: "Kaanal Letter Draft (12.08.2026)", img: "/Poem/Kaanal Letter Draft.jpg", text: "கானல் நீயடி & கற்கால காதலன் — கைப்பட எழுதிய கடித வரைவு (12.08.2026)" },
+  { id: 35, title: "Kaanal Neeyadi (12.08.2026)", img: "/Poem/Kaanal Neeyadi.jpg", text: "கானல் நீயடி...! — அவள் விட்டுச் சென்றாளோ... என் ஏக்கங்களை தின்றாளோ... (By Prasanth. P, 12.08.2026)" },
+  { id: 36, title: "Aasaiyum Avalum & Adiye Full Sheet (17.08.2026)", img: "/Poem/Aasaiyum Avalum Full Sheet.jpg", text: "ஆசையும் அவளும், சுவைக்க சுவைக்க, அடியே...! — முழுக் கடிதத் தாள் (By Prasanth. P, 17.08.2026)" },
 ];
 
 const OPEN_WHEN_LETTERS = [
@@ -1414,8 +1432,16 @@ function MemoryLane() {
     'beginning of lovely days',
     'the best days ever in our lovely life',
     'our live moments',
-    'mine fav in your gallery'
+    'mine fav in your gallery',
+    'last 5 months memories from my gallery 💖'
   ];
+
+  const getMediaSrc = (folder, file) =>
+    folder === 'last 5 months my gallery'
+      ? encodeURI(`/last 5 months my gallery/${file}`)
+      : encodeURI(`/image/${folder}/${file}`);
+
+  const isVideoFile = (file) => /\.(mp4|webm|mov|m4v|ogg)$/i.test(file);
 
   useEffect(() => {
     fetch('/image_index.json')
@@ -1443,12 +1469,31 @@ function MemoryLane() {
               </Typography>
 
               <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                {(files || []).slice(0, 6).map((f) => (
-                  <Box component="img" key={f} src={encodeURI(`/image/${folder}/${f}`)} alt={f} sx={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 1, border: '1px solid rgba(255,255,255,0.06)' }} onClick={() => setOpenFolder(folder)} />
-                ))}
+                {(files || []).slice(0, 6).map((f) =>
+                  isVideoFile(f) ? (
+                    <Box
+                      component="video"
+                      key={f}
+                      src={getMediaSrc(folder, f)}
+                      muted
+                      preload="metadata"
+                      sx={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 1, border: '1px solid rgba(255,255,255,0.06)', cursor: 'pointer' }}
+                      onClick={() => setOpenFolder(folder)}
+                    />
+                  ) : (
+                    <Box
+                      component="img"
+                      key={f}
+                      src={getMediaSrc(folder, f)}
+                      alt={f}
+                      sx={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 1, border: '1px solid rgba(255,255,255,0.06)', cursor: 'pointer' }}
+                      onClick={() => setOpenFolder(folder)}
+                    />
+                  )
+                )}
               </Box>
               <Box sx={{ mt: 2, display: 'flex', gap: 1, justifyContent: 'flex-end' }}>
-                <Button size="small" onClick={() => setOpenFolder(folder)} sx={{ borderRadius: 20 }}>View All</Button>
+                <Button size="small" onClick={() => setOpenFolder(folder)} sx={{ borderRadius: 20 }}>View All ({(files || []).length})</Button>
               </Box>
             </Card>
           </Grid>
@@ -1461,7 +1506,23 @@ function MemoryLane() {
           <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 }}>
             {(index?.[openFolder] || []).map((f) => (
               <Box key={f} sx={{ textAlign: 'center' }}>
-                <Box component="img" src={encodeURI(`/image/${openFolder}/${f}`)} alt={f} sx={{ width: '100%', height: 200, objectFit: 'cover', borderRadius: 2 }} />
+                {isVideoFile(f) ? (
+                  <Box
+                    component="video"
+                    src={getMediaSrc(openFolder, f)}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    sx={{ width: '100%', height: 200, objectFit: 'cover', borderRadius: 2, bgcolor: '#000' }}
+                  />
+                ) : (
+                  <Box
+                    component="img"
+                    src={getMediaSrc(openFolder, f)}
+                    alt={f}
+                    sx={{ width: '100%', height: 200, objectFit: 'cover', borderRadius: 2 }}
+                  />
+                )}
                 <Typography variant="caption" sx={{ display: 'block', mt: 1 }}>{f}</Typography>
               </Box>
             ))}
@@ -1731,6 +1792,22 @@ export default function App() {
         currentRef.current.currentTime = 0;
         currentRef.current.play().catch(console.log);
       }
+    }
+  };
+
+  // Pause background and memory audio before standalone module media playback
+  const stopBackgroundAndMemoryAudio = () => {
+    if (audioRef.current && !audioRef.current.paused) {
+      audioRef.current.pause();
+      setIsPlaying(false);
+    }
+    if (playingMemoryIdx !== null) {
+      const prevRef = getMemoryAudioRef(playingMemoryIdx);
+      if (prevRef && prevRef.current) {
+        prevRef.current.pause();
+        prevRef.current.currentTime = 0;
+      }
+      setPlayingMemoryIdx(null);
     }
   };
 
@@ -2327,6 +2404,9 @@ export default function App() {
           {[
             { id: "home", label: "🏠 Home & Stats" },
             { id: "memories", label: "🎬 Memory Lane" },
+            { id: "musicplayer", label: "🎧 Music Player" },
+            { id: "videoplayer", label: "🎥 Video Player" },
+            { id: "birthday", label: "🎂 Birthday" },
             { id: "vault", label: "💌 Love Vault" },
             { id: "notes", label: "📝 Notes" },
             { id: "journey", label: "✨ Our Journey" },
@@ -3086,6 +3166,27 @@ export default function App() {
         {activeTab === "notes" && (
           <MotionBox key="notes" variants={SECTION_MOTION} initial="hidden" animate="visible" exit="exit" transition={SECTION_TRANSITION} sx={{ mt: 2 }}>
             <NotesVault />
+          </MotionBox>
+        )}
+
+        {/* Music Player Tab Panel */}
+        {activeTab === "musicplayer" && (
+          <MotionBox key="musicplayer" variants={SECTION_MOTION} initial="hidden" animate="visible" exit="exit" transition={SECTION_TRANSITION} sx={{ mt: 2 }}>
+            <MusicPlayer onBeforePlay={stopBackgroundAndMemoryAudio} />
+          </MotionBox>
+        )}
+
+        {/* Video Player Tab Panel */}
+        {activeTab === "videoplayer" && (
+          <MotionBox key="videoplayer" variants={SECTION_MOTION} initial="hidden" animate="visible" exit="exit" transition={SECTION_TRANSITION} sx={{ mt: 2 }}>
+            <VideoPlayer onBeforePlay={stopBackgroundAndMemoryAudio} />
+          </MotionBox>
+        )}
+
+        {/* Birthday Tab Panel */}
+        {activeTab === "birthday" && (
+          <MotionBox key="birthday" variants={SECTION_MOTION} initial="hidden" animate="visible" exit="exit" transition={SECTION_TRANSITION} sx={{ mt: 2 }}>
+            <BirthdayModule onBeforePlay={stopBackgroundAndMemoryAudio} />
           </MotionBox>
         )}
 

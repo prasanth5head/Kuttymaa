@@ -373,6 +373,138 @@ Takkunu bayanthu enthuruchutan wake anathum sorry kuttymaa sorry kuttymaaa thani
     content: `Kuttymaaaa nama rendu perum meet panrom december 8 nan oon kitta niraiyaa solluran neeyum miss panan da sollura...apro antha naal night kanavula la enakku theriyama insta use pannura nee athula ennai follow panla aproo new mobile vechu iruka 4 peru new friends sollura  nee work poittu irukka work pora edathula tha 4 pasanga frds solura nanum ok  friends vechukurathu usefull tha vittutan nee ivvalavu dream la enkitta insta chat la sollura kuttymaa aproo nama enga meet pannom therilla 2mins kuda pesala nerla...aprooo enakku happy ah irunthuchu nan chat la sonnan nan amma kitta solli irunthan kuttymaa intha december 8 la nanga meet pannurom pesurom avala tha marriage pannuvanu solluran ammma athellam illa ava la unnai kanduka mattanu amma solluchu intha word nama innaikku mathitom kuttymaaa nama meet pannitom la🥹sonna mari again sernthutom la azhuthute oonkitta sonnan kuttymaaa🫰❣️
 
 Pls kuttymaa ipo solluran nan unnai tha marriage pannuvan oon appa amma anna ellaroda samathoda ana late agum rendu perum kasta padanum evvalavu torture pannalum nee thanganum enakaka enkuda iru kuttymaa nan nalla work poittu konjam kadan la kattitu vara 2years minimum venum nee kathurupiyaa kuttymaaa enakaka🫂🫂🫂😩❣️pls kuttymaaa`
+  },
+  {
+    id: "note-24",
+    date: "2026-10-29",
+    displayDate: "29.10.2026",
+    subDate: "October 29, 2026",
+    title: "Today dream (29.10.26)",
+    category: "Dream 🌙",
+    author: "Prasanth",
+    mood: "Unshakable Faith & Loyalty",
+    icon: "🌙",
+    content: `Today dream (29.10.26) Kuttymaa en amma ennai brain wash pannuthu dii nan oon kuda iruntha life kasta paduvan ava vena unakku pudikatha ponna marriage pannatha oon life nalla irukum la solluthu amma nan amma kitta sollitaa  amma enakku dhivyabharathi avala vitta evalum vens yaarukkum en manasula edam illa amma pls amma ava en usuru .... Avale ennai vitta mattum tha nanga marriage pannikka mattom ana nanga marriage pannipom engalukku nambikai irukku maa sollitan kuttymaaa🫦🥹🫠🫵🤌🫶`
+  },
+  {
+    id: "note-25",
+    date: "2026-11-01",
+    displayDate: "01.11.2026",
+    subDate: "November 1, 2026",
+    title: "Kuttymaa miss you 🥹 (01.11.2026)",
+    category: "Missing & Waiting 🥺",
+    author: "Prasanth",
+    mood: "Longing, Fear & Waiting for Dec 6 / Dec 8",
+    icon: "🥺",
+    content: `Kuttymaa miss you 🥹(01.11.2026) Kuttymaa today November start ethuku dec 8 nee sonnanu therilla kuttymaaa nov 30 oon birthday vera... Enakku enna sollurathu therilla kuttymaaa🫠nearby date vara vara bayama iruku enga break ayiruvano romba azha porano dec 8 aproo enna nadakkum en life epd irukumne therilla kuttymaaa bayamaaa iruku kuttymaaa pls vanthuruvaa laa dec 6 oon call wait pannuvan kuttymaaa plssss......... Chat call anything enakaka dii I'm waiting for you kuttymaaaa madly deeply arrear exam nalla prepare pannitu irukkan kuttymaaa... Nalla mark eduthu clear panniran kuttymaas... Promise  love you kuttymaaa pls vitrathaaa dii❤️‍🩹🥹intha break en life maathirum kuttymaaaa enakku bayama iruku nan life fullah  unnaiye ninaichutu sethuruvanaaa dii paithiyam pudichuruma kuttymaaa🫠🥹🥹🥹😭ennala mudilla pls over think panna vekkatha kuttymaaa nan unakaka tha wait pannuran romba romba...... Pls pesu diii miss you lotssss kuttymaaaa`
+  },
+  {
+    id: "note-26",
+    date: "2026-11-05",
+    displayDate: "05.11.2026",
+    subDate: "November 5, 2026 — Ispate Rajavum Idhaya Raniyum",
+    title: "Kuttymaa miss you.... (5.11.26)",
+    category: "Movie & Memories 🎬",
+    author: "Prasanth",
+    mood: "Movie Feels & Missing You",
+    icon: "🎬",
+    content: `Kuttymaa miss you.... 5.11.26Ispate rajavum idhaya raniyum oru movie parthan kuttymaaa... Ennai mariye antha heroin daily ithana naal unnai miss pannitu irukani msgg  panni iruka hero ku and naduvula oru dialogue heroine sonnaga nan oonkuda pesulana nan varuvan enga irunthalum unakaka thedi varuvanu nee nambanum unakaka nan varuvan da sonnaga neeye enakku sollura mari irunthuchu kuttymaaa🥹i love you❤ dii miss you so muchhh seekram pakkanum kuttymaaa🫠`
+  },
+  {
+    id: "note-27",
+    date: "2026-11-05",
+    displayDate: "05.11.2026",
+    subDate: "November 5, 2026 — Mudhal Nee Mudivum Nee",
+    title: "Movie kuttymaaa (5.11.26)",
+    category: "Movie & Memories 🎬",
+    author: "Prasanth",
+    mood: "Holding Back Tears & Deep Devotion",
+    icon: "🎬",
+    content: `Movie kuttymaaa 5.11.26 Kuttymaaa mudhal nee mudivum nee ipo tha parkuran movie ..... Make me more emotional but enakku kanner vara kudathu irukan kuttymaaa ... Unakana pain unakana memories unakana nan ellam en kanner oda poirumo bayama iruku kuttymaaa nan evvalavu en kanneer hold panrano avvalavu nalla iruku theriyumaa nee en manasula iruka mari kuttymaa romba rombaa depth ahh nan athula vara vinoth illa apd ukkanthu azha but I'm sankar gurukal u know mukthi..... Kidaikura varaikum try pannuvan illana en life la yaarum illa yes almost marriage varaikum namma love namma memories nama... 🫠🥹ennoda kuttymaaaa vitratha mukthii🫠`
+  },
+  {
+    id: "note-28",
+    date: "2026-11-11",
+    displayDate: "11.11.2026",
+    subDate: "November 11, 2026 — Day 147",
+    title: "En kuttymaa call panni pesittaa... Dream la (11.11.2026)",
+    category: "Dream 🌙",
+    author: "Prasanth",
+    mood: "Dream Call & Day 147 Longing",
+    icon: "🌙",
+    content: `En kuttymaa call panni pesittaa... Dream la(11.11.2026) Today in dream nov 6 evening 6mani nan amma kuda call pesuran nee second call la vara udane ammava cut pannitu oon call pick panni kuttymaaa aluvuran nee thittura dei nan unnai call panna sonnnan la 6 thethi yenda call pannala kekkura illa kuttymaa nee thana no call no text sonna seri neeye kuptuvanu wait panan kuttymaaa solluran dei yenda kuptala miss pannura mari nee ketta apro ikla nee dec 6 thana sonnan solluran.. Athukulla nee etho kadai key yenda edutha enkitta irunthu apdnu kekkura nan enna key kuttymaaa solluran nee theriyatha mari kekkuranu sollura again ennanu kekkuran athukulla intha birds sound kettu wake agittan kuttymaaa.... Thanks dii atleast dream la call panniye😚😚😚😚😚😚✨love you kuttymaaa miss you more day 147.`
+  },
+  {
+    id: "note-29",
+    date: "2026-11-15",
+    displayDate: "15.11.2026",
+    subDate: "November 15, 2026",
+    title: "Kuttymaa dream la nee ennai thedi en ammayi veetuku vanthuta dii😇 (15.11.2026)",
+    category: "Dream 🌙",
+    author: "Prasanth",
+    mood: "Dream Visit, Hug & Warm Surprise",
+    icon: "🌙",
+    content: `Kuttymaa dream la nee ennai thedi en ammayi veetuku vanthuta dii😇(15.11.2026) Nan ammayi veetuku poittan nanu amma rendu perum nee epdyo enga veedu kandu pudichu en amma irunthalum paravalanu en pakkathula vanthu nikkura... Enakku shocking ah illa nan en Imagination ninaichutu ninnan apro velayattta oon vayirula chellama amukunan aproo tha semma shock enna dii nejama vabthu nikkura ama da nan tha sollura enakku achiriyam heyyy kuttymaaaa apdnu unnai pakkuran en amma unnai oakkuthu ethuvun pesaama nadanthu poranga nan unnai katti pudichu azhuguran kiss panna varan thalli vittu odura nee aproi pudichu mellama hip la press pannan kuttymaaa avvalavu happy dii aproo ammava thesi rendi perum nadakurom nan mulichutan...... Dream ninaichu nan udane unakku call pannuran neeyum attend panni enna da kekkura yendii en veetuku vanthanu kekkuran neeyum unnai parkka oon veetukku varama vera enga da varuvanga sollitu phone cut pannira apro tha realize aguthu ama nee tha number mathitiye nan epd call pannan epd nee pesuna yosichan apeoo tha takkunu mulichu partha hostel la bed la irukan kuttymaaa ellam dream but nalla irunthuchu kuttymaaa🫂❣️`
+  },
+  {
+    id: "note-30",
+    date: "2026-11-25",
+    displayDate: "25.11.2026",
+    subDate: "November 25, 2026",
+    title: "About December 8 (25.11.26)",
+    category: "Apology & Unbreakable Love 🫂❤️",
+    author: "Prasanth",
+    mood: "Helpless Apology & Hoping for New Year",
+    icon: "🥺",
+    content: `About December 8(25.11.26)           Kuttymaa we cant meet ma enga clg la innaiku tha sonnaga placement training iruku....  meet ma enga clg la innaiku tha sonnaga placement training iruku.... Ellarum attend pannum pannulana placement la irunthu thukkiruvom solluranga kuttymaa i hope nee purinjuppa ennala meet panna mudiyathu kuttymaaa sorry... 😫🫂manichuru romba romba sorry dii nanum wait pannitu tha irukkan namma meetingkaka amma kitta thambikitta frds ellarukittayum sollite tha irukan kuttymaaa ana🥺✨namma situation seri illa pls jan 23 varaikum compulsory clg la irukanum i think new year leave viduvanga apo meet pannalama kuttymaaa🥺plss`
+  },
+  {
+    id: "note-31",
+    date: "2026-11-27",
+    displayDate: "27.11.2026",
+    subDate: "November 27, 2026",
+    title: "To romba romba sad.... 😭 (27.11.2026)",
+    category: "Deep Emotion & Hurt 💔",
+    author: "Prasanth",
+    mood: "Lonely at College & Missing You",
+    icon: "💔",
+    content: `To romba romba sad.... 😭27.11.2026           Azhugaiyaaa varuthu kuttymaaaa🥺🫂    Innaiku clgmates la reunion podurangaa       Ellarum internship poirunthanga innaikku tha main exam ellarum vanthantha kuttymaa ellarum pair gang ahh suthuranga kuttymaaa🥺      Kastama iruku diii Ennai yaarume Romba mudilla ellarum kootam kootama vanthangaaa enakku parthathum semma bayam azhugai epdyachum anga irukka kudathunu odi vanthutan Love you❤kuttymaaaa🫂🥺neeyum kandukama poira matta la🫂🫂🫂kuttymaaaa🫂🫂🫂🫂🫂🥺😫😫😫😫😭😭😭 Kathi kathi azhanum pola iruku🥺😭😫 Ana yaarukachum therinja sympathy create panraan solluvanga😭`
+  },
+  {
+    id: "note-32",
+    date: "2026-11-30",
+    displayDate: "30.11.2026",
+    subDate: "November 30, 2026 at 12:22 — Kuttymaa's Birthday",
+    title: "Happy Birthday Kuttymaa 🫂❣️ (30.11.2026)",
+    category: "Birthday Milestone 🎂",
+    author: "Prasanth (Petda)",
+    mood: "Birthday Love, Last Exam & Gratitude",
+    icon: "🎂",
+    content: `ʜᴀᴘᴘʏ ʙɪʀᴛʜᴅᴀʏ kuttymaa🫂❣️(𝟹𝟶.𝟷𝟷.𝟸𝟶𝟸𝟼) ᴀᴛ 𝟷𝟸. 𝟸𝟸I love you❤️ kuttymaaa unakaka 2days munnadi edit pannitan... I put story... Status apro tha mag pannan sry late ah wish pannitan aproo kuttymaaa enakku nalaiku tha last semester exam next sem la paper illa project mattum tha kuttymaa 🫂❣️so last paper oon birthday apo tha ezhuthuran  life la marakka mattan kuttymaaa...... Thanks for being a part of my life kuttyma☺🫂❣️💋✨oon petda.. 🫂👀love you kuttymaaa💋✨🫂🫂🫂❣️❣️`
+  },
+  {
+    id: "note-33",
+    date: "2026-11-30",
+    displayDate: "30.11.2026",
+    subDate: "November 30, 2026 — Birthday Morning Dream",
+    title: "Kuttymaaa👀 birthday Parthu enakku gift tharanum Dream la Vanthutiyaa 🫣🫠 (30.11.26)",
+    category: "Dream 🌙",
+    author: "Prasanth",
+    mood: "Heavenly Presence & Birthday Gift Dream",
+    icon: "🌙",
+    content: `Kuttymaaa👀 birthday Parthu enakku gift tharanum Dream la Vanthutiyaa 🫣🫠(30.11.26)         Today Morning wake Agum pothe oon presences en kannu munnadi rendu perum again pesa start pannitom... Nee thairiyama veetla pesikalam da nan irukanu sollura.. 🫠 kuttymaaa kai pudichu pakkathula ukkantgu pesurom enganu niyabaggam illa 10mins tha apro poittu varan da bye sollitu pora enakku kannu la kalanguthu🫠🥹apeo edpyoo unakku bye kattitu thirumburan wake agita🫣 but unnoda presence sorgam mari iruku kuttymaaa i Love you kuttymaaa🫂❣️`
+  },
+  {
+    id: "note-34",
+    date: "2026-12-04",
+    displayDate: "04.12.2026",
+    subDate: "December 4, 2026 — Roja Movie",
+    title: "Kuttymaa Roja Movie Parthan (4.12.2026)",
+    category: "Movie & Memories 🎬",
+    author: "Prasanth",
+    mood: "Awe & Reminded of Our Story",
+    icon: "🎬",
+    content: `Kuttymaa Roja Movie Parthan (4.12.2026) The amazing movie kuttymaaa unexpected story love you kuttymaa intha movie pathi oonkitta niraiyaa sollanum... Niraiyaa namma love story mariyee🥺🫂🫂🫂love you❤️ kuttyma`
   }
 ];
 
@@ -533,7 +665,7 @@ export default function NotesVault() {
         <Box sx={{ display: "flex", justifyContent: "center", gap: 1.5, flexWrap: "wrap", mt: 3 }}>
           <Chip
             icon={<CalendarMonthIcon sx={{ color: "#d81b60 !important" }} />}
-            label={`23 Diary Notes (31.12.2025 → 21.10.2026)`}
+            label={`${RAW_NOTES_DATA.length} Diary Notes (31.12.2025 → 04.12.2026)`}
             sx={{
               bgcolor: "rgba(255,255,255,0.85)",
               border: "1px solid rgba(255,64,129,0.25)",
@@ -543,7 +675,7 @@ export default function NotesVault() {
           />
           <Chip
             icon={<NightsStayIcon sx={{ color: "#7b1fa2 !important" }} />}
-            label="9 Dreams & Visions"
+            label={`${RAW_NOTES_DATA.filter((n) => n.category.includes("Dream")).length} Dreams & Visions`}
             sx={{
               bgcolor: "rgba(255,255,255,0.85)",
               border: "1px solid rgba(123,31,162,0.25)",
@@ -553,7 +685,7 @@ export default function NotesVault() {
           />
           <Chip
             icon={<ImportContactsIcon sx={{ color: "#00897b !important" }} />}
-            label="2 Kuttymaa's Own Diary Versions"
+            label={`${RAW_NOTES_DATA.filter((n) => n.category.includes("Her Perspective")).length} Kuttymaa's Own Diary Versions`}
             sx={{
               bgcolor: "rgba(255,255,255,0.85)",
               border: "1px solid rgba(0,137,123,0.25)",
