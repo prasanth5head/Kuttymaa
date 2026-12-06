@@ -247,39 +247,40 @@ const POEMS = [
   { id: 1, title: "Adiye", img: "/Poem/Adiye.jpeg", text: "To my love — every word in this letter is a piece of my heart. I hope it makes you smile." },
   { id: 2, title: "Adiye2", img: "/Poem/Adiye2.jpeg", text: "For you — love forever." },
   { id: 3, title: "Aval Mugam", img: "/Poem/Aval Mugam.jpeg", text: "Another little note to say I love you." },
-  { id: 4, title: "Azhagu", img: "/Poem/Azhagu.jpeg", text: "To my lover — you color my world." },
-  { id: 5, title: "En Kuttymaa", img: "/Poem/En Kuttymaa.jpeg", text: "Still thinking about you." },
-  { id: 6, title: "Enake Enaka", img: "/Poem/Enake Enaka.jpeg", text: "A small letter written with all my heart." },
-  { id: 7, title: "Ennaval En Ennathil", img: "/Poem/Ennaval En Ennathil.jpeg", text: "I cherish every memory with you." },
-  { id: 8, title: "Ennaval En Ennathil2", img: "/Poem/Ennaval En Ennathil2.jpeg", text: "You are my home and my adventure." },
-  { id: 9, title: "Ennavale", img: "/Poem/Ennavale.jpeg", text: "Always and forever." },
-  { id: 10, title: "Iniyavale", img: "/Poem/Iniyavale.jpeg", text: "Little words, big love." },
-  { id: 11, title: "Kadhaliye unakaka", img: "/Poem/Kadhaliye unakaka.jpeg", text: "A letter for you." },
-  { id: 12, title: "Kadhaliye unakaka2", img: "/Poem/Kadhaliye unakaka2.jpeg", text: "You taught me the value of love." },
-  { id: 13, title: "Kuttymaa ", img: "/Poem/Kuttymaa .jpeg", text: "I am incomplete without you." },
-  { id: 14, title: "Kuttymaa for Lovers Day", img: "/Poem/Kuttymaa for Lovers Day.jpeg", text: "A sweet moment I want to remember forever." },
-  { id: 15, title: "MINE CRAZY", img: "/Poem/MINE CRAZY.jpeg", text: "You are my entire world." },
-  { id: 16, title: "Nee Thantha Thanimai", img: "/Poem/Nee Thantha Thanimai.jpeg", text: "Just a special note to make you smile." },
-  { id: 17, title: "P💞D", img: "/Poem/P💞D.jpeg", text: "You hold the key to my heart." },
-  { id: 18, title: "Thagamey ithu poiyada", img: "/Poem/Thagamey ithu poiyada.jpeg", text: "The most beautiful story I know." },
-  { id: 19, title: "Thodakkam", img: "/Poem/Thodakkam.jpeg", text: "Always on my mind." },
-  { id: 20, title: "Waiting For All Pleasure", img: "/Poem/Waiting For All Pleasure.jpeg", text: "Love you to the moon and back." },
-  { id: 21, title: "Words From My Heart", img: "/Poem/Words From My Heart.jpeg", text: "Everything I do, I do it for you." },
-  { id: 22, title: "Ariyaamai (19.09.2026)", img: "/Poem/Ariyaamai.jpg", text: "அறியாமை...! — மன்னிப்பாயா... காத்திருக்கிறேன் உன் திருவடி சேர... (By Prasanth. P, 19.09.2026)" },
-  { id: 23, title: "Kaanal Kaadhal (27.10.2026)", img: "/Poem/Kaanal Kaadhal.jpg", text: "கானல் காதல் — என் சுவாசமாக நீ மாறதானடி... என் சுவாசத்தை நீ வாங்கவா...! (By Prasanth. P, 27.10.2026)" },
-  { id: 24, title: "Karkaala Kaadhalan (12.08.2026)", img: "/Poem/Karkaala Kaadhalan.jpg", text: "கற்கால காதலன்..! — நீயாவது என்னை முழுமனதாக ஏற்பாயா...! (By Prasanth. P, 12.08.2026)" },
-  { id: 25, title: "Idhu Oru Kaadhalil (29.07.2026)", img: "/Poem/Idhu Oru Kaadhalil.jpg", text: "இது ஒரு காதலில் தொடங்கி... காதலி நீ வருவாயா என் துணையாக...! (By Prasanth. P, 29.07.2026)" },
-  { id: 26, title: "Pizhai Ennum Naan (14.08.2026)", img: "/Poem/Pizhai Ennum Naan.jpg", text: "பிழை என்னும் நான் — என்னில் பிழை என் ஏக்கங்களின் மழை... (By Prasanth. P, 14.08.2026)" },
-  { id: 27, title: "Thanimaiyum Or Amaidhiyum (04.08.2026)", img: "/Poem/Thanimaiyum Or Amaidhiyum.jpg", text: "தனிமையும் ஓர் அமைதியும் — இறைவன் தந்த வழி என்று ஏற்றேன்... (By Prasanth. P, 04.08.2026)" },
-  { id: 28, title: "Uchchi Mudhal Paadham Varai (17.08.2026)", img: "/Poem/Uchchi Mudhal Paadham Varai.jpg", text: "உச்சி முதல் பாதம் வரை... இனியவளே...! (By Prasanth. P, 17.08.2026)" },
-  { id: 29, title: "Aasaiyum Avalum", img: "/Poem/Aasaiyum Avalum.jpg", text: "ஆசையும் அவளும் — அன்பிற்கும் ஆசைக்கும் இவள் ஏணி..." },
-  { id: 30, title: "Adiye...! (Handwritten)", img: "/Poem/Adiye New.jpg", text: "அடியே...! — பேசாமல் இதழ் சுவைப்பேன்..." },
-  { id: 31, title: "Suvaikka Suvaikka (17.08.2026)", img: "/Poem/Suvaikka Suvaikka.jpg", text: "சுவைக்க சுவைக்க வேண்டும் என்கிறேன்... இன்பம் அடைந்தோமடி...! (By Prasanth. P, 17.08.2026)" },
-  { id: 32, title: "Inmugathaval (07.08.2026)", img: "/Poem/Inmugathaval.jpg", text: "இன்முகத்தவள்... — நீ இருக்கையில் ஏனடி குழப்பம் என்னில்...! (By Prasanth. P, 07.08.2026)" },
-  { id: 33, title: "Kanaa Kaangiren (05.10.2026)", img: "/Poem/Kanaa Kaangiren.jpg", text: "கனா காண்கிறேன்...! — எந்நாளும் என்னவள் நீயாக இருக்க என்றும் வேண்டி நிற்கும் உன் அன்பானவன் (By Prasanth. P, 05.10.2026)" },
-  { id: 34, title: "Kaanal Letter Draft (12.08.2026)", img: "/Poem/Kaanal Letter Draft.jpg", text: "கானல் நீயடி & கற்கால காதலன் — கைப்பட எழுதிய கடித வரைவு (12.08.2026)" },
-  { id: 35, title: "Kaanal Neeyadi (12.08.2026)", img: "/Poem/Kaanal Neeyadi.jpg", text: "கானல் நீயடி...! — அவள் விட்டுச் சென்றாளோ... என் ஏக்கங்களை தின்றாளோ... (By Prasanth. P, 12.08.2026)" },
-  { id: 36, title: "Aasaiyum Avalum & Adiye Full Sheet (17.08.2026)", img: "/Poem/Aasaiyum Avalum Full Sheet.jpg", text: "ஆசையும் அவளும், சுவைக்க சுவைக்க, அடியே...! — முழுக் கடிதத் தாள் (By Prasanth. P, 17.08.2026)" },
+  { id: 4, title: "Ennaval 1", img: "/Poem/Ennaval.jpeg", text: "என்னவள் — என் பார்வையில் குழந்தையாக தெரிவாள்... உன்னை கட்டி அணைக்கையில் முன்னழகில் குளிர்ந்தேன் (Part 1)" },
+  { id: 5, title: "Ennaval 2", img: "/Poem/Azhagu.jpeg", text: "அவள் இடை எடை குறைவு, இடைவிடாத காதல் நிறைவு... To my lover — you color my world. (Part 2, By Prasanth. P, 10.11.24)" },
+  { id: 6, title: "En Kuttymaa", img: "/Poem/En Kuttymaa.jpeg", text: "Still thinking about you." },
+  { id: 7, title: "Enake Enaka", img: "/Poem/Enake Enaka.jpeg", text: "A small letter written with all my heart." },
+  { id: 8, title: "Ennaval En Ennathil", img: "/Poem/Ennaval En Ennathil.jpeg", text: "I cherish every memory with you." },
+  { id: 9, title: "Ennaval En Ennathil2", img: "/Poem/Ennaval En Ennathil2.jpeg", text: "You are my home and my adventure." },
+  { id: 10, title: "Ennavale", img: "/Poem/Ennavale.jpeg", text: "Always and forever." },
+  { id: 11, title: "Iniyavale", img: "/Poem/Iniyavale.jpeg", text: "Little words, big love." },
+  { id: 12, title: "Kadhaliye unakaka — Part 1", img: "/Poem/Kadhaliye unakaka.jpeg", text: "காதலியே உனக்காக... தேடி தேடி போனாலும் தேவதை நீ கிடைக்கமாட்டாயா (Part 1)" },
+  { id: 13, title: "Kadhaliye unakaka — Part 2 (P💞D)", img: "/Poem/P💞D.jpeg", text: "தாகங்கள் என்னில் தவிப்புகள் உன்னில்... காதலியே காதல் செய்வோமா..? (Part 2 of Kadhaliye unakaka — P💞D, 14.02.26)" },
+  { id: 14, title: "Oru Kana Pozhuthil", img: "/Poem/Kadhaliye unakaka2.jpeg", text: "ஒரு கணப்பொழுதில்... காதலி நீ கிடைத்துவிட்டாய்..! (By Prasanth. P, 23.07.25)" },
+  { id: 15, title: "Kuttymaa ", img: "/Poem/Kuttymaa .jpeg", text: "I am incomplete without you." },
+  { id: 16, title: "Kuttymaa for Lovers Day", img: "/Poem/Kuttymaa for Lovers Day.jpeg", text: "A sweet moment I want to remember forever." },
+  { id: 17, title: "MINE CRAZY", img: "/Poem/MINE CRAZY.jpeg", text: "You are my entire world." },
+  { id: 18, title: "Nee Thantha Thanimai", img: "/Poem/Nee Thantha Thanimai.jpeg", text: "Just a special note to make you smile." },
+  { id: 19, title: "Thagamey ithu poiyada", img: "/Poem/Thagamey ithu poiyada.jpeg", text: "The most beautiful story I know." },
+  { id: 20, title: "Thodakkam", img: "/Poem/Thodakkam.jpeg", text: "Always on my mind." },
+  { id: 21, title: "Waiting For All Pleasure", img: "/Poem/Waiting For All Pleasure.jpeg", text: "Love you to the moon and back." },
+  { id: 22, title: "Words From My Heart", img: "/Poem/Words From My Heart.jpeg", text: "Everything I do, I do it for you." },
+  { id: 23, title: "Ariyaamai (19.09.2026)", img: "/Poem/Ariyaamai.jpg", text: "அறியாமை...! — மன்னிப்பாயா... காத்திருக்கிறேன் உன் திருவடி சேர... (By Prasanth. P, 19.09.2026)" },
+  { id: 24, title: "Kaanal Kaadhal (27.10.2026)", img: "/Poem/Kaanal Kaadhal.jpg", text: "கானல் காதல் — என் சுவாசமாக நீ மாறதானடி... என் சுவாசத்தை நீ வாங்கவா...! (By Prasanth. P, 27.10.2026)" },
+  { id: 25, title: "Karkaala Kaadhalan (12.08.2026)", img: "/Poem/Karkaala Kaadhalan.jpg", text: "கற்கால காதலன்..! — நீயாவது என்னை முழுமனதாக ஏற்பாயா...! (By Prasanth. P, 12.08.2026)" },
+  { id: 26, title: "Idhu Oru Kaadhalil (29.07.2026)", img: "/Poem/Idhu Oru Kaadhalil.jpg", text: "இது ஒரு காதலில் தொடங்கி... காதலி நீ வருவாயா என் துணையாக...! (By Prasanth. P, 29.07.2026)" },
+  { id: 27, title: "Pizhai Ennum Naan (14.08.2026)", img: "/Poem/Pizhai Ennum Naan.jpg", text: "பிழை என்னும் நான் — என்னில் பிழை என் ஏக்கங்களின் மழை... (By Prasanth. P, 14.08.2026)" },
+  { id: 28, title: "Thanimaiyum Or Amaidhiyum (04.08.2026)", img: "/Poem/Thanimaiyum Or Amaidhiyum.jpg", text: "தனிமையும் ஓர் அமைதியும் — இறைவன் தந்த வழி என்று ஏற்றேன்... (By Prasanth. P, 04.08.2026)" },
+  { id: 29, title: "Adiye...! (Handwritten) — Part 1", img: "/Poem/Adiye New.jpg", text: "அடியே...! — பேசாமல் இதழ் சுவைப்பேன்... (Part 1)" },
+  { id: 30, title: "Adiye...! (Handwritten) — Part 2 (Uchchi Mudhal Paadham Varai, 17.08.2026)", img: "/Poem/Uchchi Mudhal Paadham Varai.jpg", text: "உச்சி முதல் பாதம் வரை... இனியவளே...! (Part 2 of Adiye...! Handwritten — By Prasanth. P, 17.08.2026)" },
+  { id: 31, title: "Aasaiyum Avalum — Part 1", img: "/Poem/Aasaiyum Avalum.jpg", text: "ஆசையும் அவளும் — அன்பிற்கும் ஆசைக்கும் இவள் ஏணி... (Part 1)" },
+  { id: 32, title: "Aasaiyum Avalum — Part 2 (Suvaikka Suvaikka, 17.08.2026)", img: "/Poem/Suvaikka Suvaikka.jpg", text: "சுவைக்க சுவைக்க வேண்டும் என்கிறேன்... இன்பம் அடைந்தோமடி...! (Part 2 of Aasaiyum Avalum — By Prasanth. P, 17.08.2026)" },
+  { id: 33, title: "Inmugathaval (07.08.2026)", img: "/Poem/Inmugathaval.jpg", text: "இன்முகத்தவள்... — நீ இருக்கையில் ஏனடி குழப்பம் என்னில்...! (By Prasanth. P, 07.08.2026)" },
+  { id: 34, title: "Kanaa Kaangiren (05.10.2026)", img: "/Poem/Kanaa Kaangiren.jpg", text: "கனா காண்கிறேன்...! — எந்நாளும் என்னவள் நீயாக இருக்க என்றும் வேண்டி நிற்கும் உன் அன்பானவன் (By Prasanth. P, 05.10.2026)" },
+  { id: 35, title: "Kaanal Letter Draft (12.08.2026)", img: "/Poem/Kaanal Letter Draft.jpg", text: "கானல் நீயடி & கற்கால காதலன் — கைப்பட எழுதிய கடித வரைவு (12.08.2026)" },
+  { id: 36, title: "Kaanal Neeyadi (12.08.2026)", img: "/Poem/Kaanal Neeyadi.jpg", text: "கானல் நீயடி...! — அவள் விட்டுச் சென்றாளோ... என் ஏக்கங்களை தின்றாளோ... (By Prasanth. P, 12.08.2026)" },
+  { id: 37, title: "Aasaiyum Avalum & Adiye Full Sheet (17.08.2026)", img: "/Poem/Aasaiyum Avalum Full Sheet.jpg", text: "ஆசையும் அவளும், சுவைக்க சுவைக்க, அடியே...! — முழுக் கடிதத் தாள் (By Prasanth. P, 17.08.2026)" },
 ];
 
 const OPEN_WHEN_LETTERS = [
@@ -4074,22 +4075,47 @@ export default function App() {
         fullWidth
         slotProps={{ paper: { sx: { borderRadius: 6, p: { xs: 2, md: 3 } } } }}
       >
-        {selectedPoem && (
-          <>
-            <IconButton onClick={closePoem} sx={{ position: 'absolute', right: 12, top: 12 }}>
-              <CloseIcon />
-            </IconButton>
-            <DialogContent>
-              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, alignItems: 'center' }}>
-                <Box component="img" src={selectedPoem.img} alt={selectedPoem.title} sx={{ width: '100%', maxHeight: { xs: 320, md: 620 }, objectFit: 'contain', borderRadius: 3 }} />
-                <Box sx={{ width: '100%' }}>
-                  <Typography variant="h5" fontWeight="bold" sx={{ mb: 1 }}>{selectedPoem.title}</Typography>
-                  <Typography sx={{ whiteSpace: 'pre-line', color: '#444', lineHeight: 1.8 }}>{selectedPoem.text}</Typography>
+        {selectedPoem && (() => {
+          const currentPoemIdx = POEMS.findIndex((item) => item.id === selectedPoem.id);
+          const prevPoem = currentPoemIdx > 0 ? POEMS[currentPoemIdx - 1] : null;
+          const nextPoem = currentPoemIdx >= 0 && currentPoemIdx < POEMS.length - 1 ? POEMS[currentPoemIdx + 1] : null;
+          return (
+            <>
+              <IconButton onClick={closePoem} sx={{ position: 'absolute', right: 12, top: 12 }}>
+                <CloseIcon />
+              </IconButton>
+              <DialogContent>
+                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, alignItems: 'center' }}>
+                  <Box component="img" src={selectedPoem.img} alt={selectedPoem.title} sx={{ width: '100%', maxHeight: { xs: 320, md: 620 }, objectFit: 'contain', borderRadius: 3 }} />
+                  <Box sx={{ width: '100%' }}>
+                    <Typography variant="h5" fontWeight="bold" sx={{ mb: 1 }}>{selectedPoem.title}</Typography>
+                    <Typography sx={{ whiteSpace: 'pre-line', color: '#444', lineHeight: 1.8 }}>{selectedPoem.text}</Typography>
+                  </Box>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', width: '100%', pt: 1, gap: 1 }}>
+                    <Button
+                      variant="outlined"
+                      disabled={!prevPoem}
+                      onClick={() => prevPoem && setSelectedPoem(prevPoem)}
+                      startIcon={<KeyboardArrowLeftIcon />}
+                      sx={{ borderRadius: 20, borderColor: '#ab47bc', color: '#ab47bc', textTransform: 'none' }}
+                    >
+                      Previous
+                    </Button>
+                    <Button
+                      variant="contained"
+                      disabled={!nextPoem}
+                      onClick={() => nextPoem && setSelectedPoem(nextPoem)}
+                      endIcon={<KeyboardArrowRightIcon />}
+                      sx={{ borderRadius: 20, bgcolor: '#ab47bc', textTransform: 'none', '&:hover': { bgcolor: '#8e24aa' } }}
+                    >
+                      Next
+                    </Button>
+                  </Box>
                 </Box>
-              </Box>
-            </DialogContent>
-          </>
-        )}
+              </DialogContent>
+            </>
+          );
+        })()}
       </Dialog>
 
       {/* Video Surprise Popup Dialog */}
