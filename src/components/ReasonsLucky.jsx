@@ -10,7 +10,6 @@ export default function ReasonsLucky() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoScrolling, setIsAutoScrolling] = useState(false);
   const [touchStart, setTouchStart] = useState(null);
-  const [touchEnd, setTouchEnd] = useState(null);
   const containerRef = useRef(null);
 
   const reasons = [
@@ -36,7 +35,6 @@ export default function ReasonsLucky() {
   // Handle touch swipe
   const handleTouchStart = (e) => setTouchStart(e.targetTouches[0].clientX);
   const handleTouchEnd = (e) => {
-    setTouchEnd(e.changedTouches[0].clientX);
     if (touchStart && e.changedTouches[0].clientX) {
       if (touchStart - e.changedTouches[0].clientX > 50) {
         // Swiped left

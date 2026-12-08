@@ -1,74 +1,78 @@
-import { useState, useRef, useEffect } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Box,
   Typography,
   Container,
   Grid,
   Card,
-  CardMedia,
   Button,
   Dialog,
+  DialogActions,
   DialogContent,
   DialogTitle,
   IconButton,
   LinearProgress,
-  Snackbar,
   TextField,
+  CssBaseline,
+  ThemeProvider,
+  createTheme,
 } from "@mui/material";
 import FavoriteIcon from "@mui/icons-material/Favorite";
 import CloseIcon from "@mui/icons-material/Close";
-import VolumeUpIcon from "@mui/icons-material/VolumeUp";
-import VolumeOffIcon from "@mui/icons-material/VolumeOff";
-import MusicNoteIcon from "@mui/icons-material/MusicNote";
 import CakeIcon from "@mui/icons-material/Cake";
 import KeyboardArrowLeftIcon from "@mui/icons-material/KeyboardArrowLeft";
 import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
 import MicIcon from "@mui/icons-material/Mic";
-import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
-import FlightTakeoffIcon from "@mui/icons-material/FlightTakeoff";
-import LocalCafeIcon from "@mui/icons-material/LocalCafe";
-import WbTwilightIcon from "@mui/icons-material/WbTwilight";
-import HomeIcon from "@mui/icons-material/Home";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import PauseIcon from "@mui/icons-material/Pause";
 import LockIcon from "@mui/icons-material/Lock";
 import AccessTimeIcon from "@mui/icons-material/AccessTime";
 import EmailIcon from "@mui/icons-material/Email";
-import SearchIcon from "@mui/icons-material/Search";
 import EmojiObjectsIcon from "@mui/icons-material/EmojiObjects";
-import NightsStayIcon from "@mui/icons-material/NightsStay";
 import MenuBookIcon from "@mui/icons-material/MenuBook";
 import LibraryMusicIcon from "@mui/icons-material/LibraryMusic";
 import EmojiEventsIcon from "@mui/icons-material/EmojiEvents";
 import LocalMoviesIcon from "@mui/icons-material/LocalMovies";
-import VideocamIcon from "@mui/icons-material/Videocam";
-import RomanticExtras from "./components/RomanticExtras";
-import SafePlace from "./components/SafePlace";
-import ThingsYouChanged from "./components/ThingsYouChanged";
-import ThroughMyEyes from "./components/ThroughMyEyes";
-import ReasonsLucky from "./components/ReasonsLucky";
-import HugSimulator from "./components/HugSimulator";
-import AlternateEndings from "./components/AlternateEndings";
-import LastBeforeSleep from "./components/LastBeforeSleep";
-import FinalSecretPage from "./components/FinalSecretPage";
-import NotesVault from "./components/NotesVault";
-import MusicPlayer from "./components/MusicPlayer";
-import BirthdayModule from "./components/BirthdayModule";
-import VideoPlayer from "./components/VideoPlayer";
 import { motion, AnimatePresence } from "framer-motion";
+import BrandLogo from "./components/BrandLogo";
+import Navbar from "./components/Navbar";
+import HomeDashboard from "./components/HomeDashboard";
+import Footer from "./components/Footer";
+import LoadingScreen from "./components/LoadingScreen";
+import PwaManager from "./components/PwaManager";
+import { usePwaState } from "./hooks/usePwaState";
+import { MODULES_REGISTRY } from "./data/modulesRegistry";
+import { trackEvent, trackPageView } from "./analytics";
+import {
+  getGalleryMediaSrc,
+  isGalleryMediaAvailable,
+  isGalleryVideoFile,
+} from "./utils/galleryMedia";
+
+const RomanticExtras = lazy(() => import("./components/RomanticExtras"));
+const SafePlace = lazy(() => import("./components/SafePlace"));
+const ThingsYouChanged = lazy(() => import("./components/ThingsYouChanged"));
+const ThroughMyEyes = lazy(() => import("./components/ThroughMyEyes"));
+const ReasonsLucky = lazy(() => import("./components/ReasonsLucky"));
+const HugSimulator = lazy(() => import("./components/HugSimulator"));
+const AlternateEndings = lazy(() => import("./components/AlternateEndings"));
+const LastBeforeSleep = lazy(() => import("./components/LastBeforeSleep"));
+const FinalSecretPage = lazy(() => import("./components/FinalSecretPage"));
+const NotesVault = lazy(() => import("./components/NotesVault"));
+const MusicPlayer = lazy(() => import("./components/MusicPlayer"));
+const BirthdayModule = lazy(() => import("./components/BirthdayModule"));
+const VideoPlayer = lazy(() => import("./components/VideoPlayer"));
+const PictureGallery = lazy(() => import("./components/PictureGallery"));
+const GamesHub = lazy(() => import("./components/GamesHub"));
+const AnalyticsPanel = lazy(() => import("./components/AnalyticsPanel"));
 
 const MotionBox = motion.create(Box);
-const MotionCard = motion.create(Card);
 const SECTION_MOTION = {
-  hidden: { opacity: 0, y: 35 },
+  hidden: { opacity: 0, y: 24 },
   visible: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: -20 },
+  exit: { opacity: 0, y: -14 },
 };
-const SECTION_TRANSITION = { duration: 0.45, ease: "easeOut" };
-const CARD_HOVER = {
-  whileHover: { y: -8, boxShadow: "0 24px 50px rgba(255, 64, 129, 0.18)" },
-  whileTap: { scale: 0.99 },
-};
+const SECTION_TRANSITION = { duration: 0.35, ease: "easeOut" };
 
 const CONFETTI_COLORS = ["#ff4081", "#ff80ab", "#ffd54f", "#4fc3f7", "#81c784", "#ba68c8"];
 const CONFETTI_PIECES = Array.from({ length: 100 }).map((_, i) => ({
@@ -80,16 +84,6 @@ const CONFETTI_PIECES = Array.from({ length: 100 }).map((_, i) => ({
   color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
   tilt: Math.random() * 360,
   isCircle: Math.random() > 0.5,
-}));
-
-const DECORATORS = Array.from({ length: 25 }).map((_, i) => ({
-  id: i,
-  type: i % 2 === 0 ? "heart" : "sparkle",
-  left: Math.random() * 100,
-  top: Math.random() * 100,
-  size: 15 + Math.random() * 25,
-  duration: 8 + Math.random() * 10,
-  delay: Math.random() * 5,
 }));
 
 // Relationship start date: Aug 25, 2024
@@ -184,15 +178,6 @@ const MEMORIES = [
   },
 ];
 
-const WHY_CARDS = [
-  { emoji: "🥰", title: "Your Kind Heart", text: "You care deeply for everyone around you, even when they don't deserve it. That gentle soul of yours is one of the most beautiful things I've ever known." },
-  { emoji: "😊", title: "Your Infectious Smile", text: "No matter how dark my day gets, one smile from you lights everything up instantly. I could stare at it forever and never get tired." },
-  { emoji: "🤝", title: "Your Absolute Trust", text: "The way you feel safe being yourself around me — no masks, no filters — is the greatest gift you've ever given me. I'll always protect that trust." },
-  { emoji: "⚡", title: "Your Tiny Storms", text: "Even when you're short-tempered, it's honestly the cutest thing ever. Behind every tiny storm is the most tender heart I've ever seen." },
-  { emoji: "💫", title: "Your Quiet Strength", text: "You handle so much silently, never asking for credit. That quiet, steady strength inspires me every single day." },
-  { emoji: "🌹", title: "Just Being You", text: "The way you laugh, talk, think, dream — every unique little thing about you is exactly why I choose you, today and every day." },
-];
-
 const VOICE_NOTES = [
   { label: "Open when you're sad 🥺", color: "#5c6bc0", gradient: "linear-gradient(135deg,#5c6bc0,#9575cd)", src: "/Sad.ogg", message: "Hey... I know things feel heavy right now. But I need you to know — you are not alone. Not even for a second. I'm right here, always. You're stronger than you think, and this feeling will pass. I love you so much. 💙" },
   { label: "Open when you're sad again 🫶", color: "#3949ab", gradient: "linear-gradient(135deg,#3949ab,#7986cb)", src: "/sad1.ogg", message: "If the sadness comes back, that's okay. You do not have to carry it all alone. I am still here, and I will stay close while you breathe through it. You are deeply loved. 🌙" },
@@ -202,13 +187,6 @@ const VOICE_NOTES = [
   { label: "Open when you need a smile again 😊✨", color: "#ff9800", gradient: "linear-gradient(135deg,#ff9800,#ffcc80)", src: "/Happy1.ogg", message: "You deserve another little smile today. Let this moment be gentle with you. I hope this brings a little warmth to your heart and a soft spark back to your face. 🌈" },
   { label: "Open when you cry 🫶", color: "#00acc1", gradient: "linear-gradient(135deg,#00838f,#00acc1)", src: "/cry.ogg", message: "If you're crying right now, it's okay to let it out. You don't have to hold every feeling in by yourself. I am here with you, and I will stay beside you through all of it. Cry if you need to — I will be here when the tears slow down. I love you so much. 💗" },
   { label: "Open when you cry again 💞", color: "#7b1fa2", gradient: "linear-gradient(135deg,#7b1fa2,#ba68c8)", src: "/cry1.ogg", message: "If the tears are still coming, let them come. You are allowed to feel everything, and you are never alone in it. I will stay close, hold space for your heart, and love you through every wave. 💜" },
-];
-
-const FUTURE_DREAMS = [
-  { icon: <FlightTakeoffIcon sx={{ fontSize: 30, color: "#ff4081" }} />, title: "First Trip Together ✈️", desc: "Exploring new horizons, hand in hand. Wherever we go, it becomes our favorite place." },
-  { icon: <LocalCafeIcon sx={{ fontSize: 30, color: "#ff4081" }} />, title: "Favorite Café Date ☕", desc: "Sipping coffee, sharing stories, and laughing until our cheeks hurt." },
-  { icon: <WbTwilightIcon sx={{ fontSize: 30, color: "#ff4081" }} />, title: "Watching Sunsets Together 🌅", desc: "Quiet, peaceful moments — just us, watching the sky turn golden." },
-  { icon: <HomeIcon sx={{ fontSize: 30, color: "#ff4081" }} />, title: "Our Future Goals 🏡", desc: "Building a cozy home filled with warmth, laughter, and endless love." },
 ];
 
 const DIGITAL_LOVE_NOTES = [
@@ -352,19 +330,7 @@ const REASONS_I_LOVE_YOU = [
   "Because you look cute when you overthink.",
   "Because you're always my favorite hello and hardest goodbye.",
   "Because you make my heart warm even in cold weather.",
-  "Because your eyes sparkle when you smile.",
-  "Because you have a beautiful soul that matches your face.",
-  "Because you are my absolute dream come true.",
-  "Because you make me feel loved every single day.",
   "Because you are the reason I smile at my phone."
-];
-
-const NETFLIX_EPISODES = [
-  { id: 1, title: "Episode 1: Stranger ➔ Friend", duration: "45m", match: "98% Match", year: "2025", desc: "The season opener. One random message turns into a whole new world. Follow the sparks as casual conversations turn into midnight habits.", thoughts: "You probably thought it was a normal day. I had no idea my life was about to change.", img: IMAGE_LIST[0] },
-  { id: 2, title: "Episode 2: The Late-Night Calls", duration: "55m", match: "99% Match", year: "2025", desc: "Endless calls, learning each other's secrets, and losing track of time entirely. Who fell asleep first? That remains a mystery.", thoughts: "I pretended I wasn't tired because I never wanted our conversation to end.", img: IMAGE_LIST[1] },
-  { id: 3, title: "Episode 3: The Missing You Era", duration: "50m", match: "97% Match", year: "2025", desc: "Navigating distances, screenshots, and counting days. An emotional look at how even miles away, every text felt like a warm hug.", thoughts: "Sometimes I read old chats just to relive those moments and feel you close.", img: IMAGE_LIST[2] },
-  { id: 4, title: "Episode 4: The Arguments We Survived", duration: "48m", match: "95% Match", year: "2025", desc: "Every couple has storms. A look at the misunderstandings, the 'I'm fine' texts, the apologies, and the realization that we are stronger together.", thoughts: "You probably don't remember, but I was struggling, and your random text saved my day.", img: IMAGE_LIST[4] },
-  { id: 5, title: "Episode 5: My Favorite Human", duration: "60m", match: "100% Match", year: "2026", desc: "The season finale (so far). Realizing you are my safe place, my happiest memory, and the person I want to tell everything to.", thoughts: "Out of all the paths life could have taken, I'm grateful every day they led to you.", img: IMAGE_LIST[6] }
 ];
 
 const LOVE_COUPONS = [
@@ -501,7 +467,7 @@ function CatchHeartsGame() {
           if (gameScore >= 15) {
             setGameWon(true);
             setIsPlaying(false);
-            if (gameScore > highScore) setHighScore(gameScore);
+            setHighScore((prev) => (gameScore > prev ? gameScore : prev));
           }
         } else if (heart.y > canvas.height) {
           hearts.splice(i, 1);
@@ -562,180 +528,30 @@ function CatchHeartsGame() {
   );
 }
 
-function MemoryMatchGame() {
-  const [cards, setCards] = useState([]);
-  const [flipped, setFlipped] = useState([]);
-  const [matched, setMatched] = useState([]);
-  const [moves, setMoves] = useState(0);
-  const [gameWon, setGameWon] = useState(false);
-
-  const images = [
-    // Use the shared IMAGE_LIST to include all available photos in the matching game
-    ...IMAGE_LIST
-  ];
-
-  const initGame = () => {
-    const deck = [...images, ...images]
-      .map((img, index) => ({ id: index, img, matched: false }))
-      .sort(() => Math.random() - 0.5);
-    setCards(deck);
-    setFlipped([]);
-    setMatched([]);
-    setMoves(0);
-    setGameWon(false);
-  };
-
-
-
-  useEffect(() => {
-    initGame();
-  }, []);
-
-  const handleCardClick = (id) => {
-    if (flipped.length === 2 || matched.includes(id) || flipped.includes(id)) return;
-
-    const newFlipped = [...flipped, id];
-    setFlipped(newFlipped);
-
-    if (newFlipped.length === 2) {
-      setMoves((prev) => prev + 1);
-      const [firstId, secondId] = newFlipped;
-      if (cards[firstId].img === cards[secondId].img) {
-        setMatched((prev) => {
-          const next = [...prev, firstId, secondId];
-          if (next.length === cards.length) {
-            setGameWon(true);
-          }
-          return next;
-        });
-        setFlipped([]);
-      } else {
-        setTimeout(() => setFlipped([]), 1000);
-      }
-    }
-  };
-
-  return (
-    <Box sx={{ p: 2, textAlign: "center" }}>
-      <Typography variant="h6" color="#d81b60" fontWeight="bold" gutterBottom>
-        🧩 Photo Memory Match
-      </Typography>
-      <Typography variant="body2" sx={{ color: "#666", mb: 2 }}>
-        Find matching pairs of our sweet photos! Moves: {moves}
-      </Typography>
-      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, maxWidth: 300, mx: "auto" }}>
-        {cards.map((card, index) => {
-          const isFlipped = flipped.includes(index) || matched.includes(index);
-          return (
-            <Box key={card.id} sx={{ cursor: 'pointer' }} onClick={() => handleCardClick(index)}>
-              <Box
-                sx={{
-                  width: "100%",
-                  pt: "100%",
-                  position: "relative",
-                  perspective: 1000
-                }}
-              >
-                <Box
-                  sx={{
-                    position: "absolute",
-                    top: 0,
-                    left: 0,
-                    width: "100%",
-                    height: "100%",
-                    transition: "transform 0.6s",
-                    transformStyle: "preserve-3d",
-                    transform: isFlipped ? "rotateY(180deg)" : "none",
-                    borderRadius: 3,
-                    boxShadow: "0 4px 10px rgba(0,0,0,0.15)"
-                  }}
-                >
-                  <Box
-                    sx={{
-                      position: "absolute",
-                      top: 0,
-                      left: 0,
-                      width: "100%",
-                      height: "100%",
-                      backfaceVisibility: "hidden",
-                      bgcolor: "#ff4081",
-                      borderRadius: 3,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      color: "#fff"
-                    }}
-                  >
-                    <FavoriteIcon sx={{ fontSize: 24 }} />
-                  </Box>
-                  <Box
-                    sx={{
-                      position: "absolute",
-                      top: 0,
-                      left: 0,
-                      width: "100%",
-                      height: "100%",
-                      backfaceVisibility: "hidden",
-                      transform: "rotateY(180deg)",
-                      borderRadius: 3,
-                      overflow: "hidden"
-                    }}
-                  >
-                    <Box
-                      component="img"
-                      src={card.img}
-                      sx={{ width: "100%", height: "100%", objectFit: "cover" }}
-                    />
-                  </Box>
-                </Box>
-              </Box>
-            </Box>
-          );
-        })}
-      </Box>
-      {gameWon && (
-        <Box sx={{ mt: 3 }}>
-          <Typography variant="body1" color="success.main" fontWeight="bold" gutterBottom>
-            🎉 You matched all pairs in {moves} moves!
-          </Typography>
-          <Button
-            variant="contained"
-            onClick={initGame}
-            sx={{ bgcolor: "#ff4081", color: "#fff", borderRadius: 20 }}
-          >
-            Play Again
-          </Button>
-        </Box>
-      )}
-    </Box>
-  );
+function pickRandomPhotoSample(count) {
+  const pool = [...IMAGE_LIST];
+  const picks = [];
+  const n = Math.min(count, pool.length);
+  for (let i = 0; i < n; i++) {
+    const idx = Math.floor(Math.random() * pool.length);
+    picks.push(pool.splice(idx, 1)[0]);
+  }
+  return picks;
 }
 
 function RandomPhotosModule({ count = 6 }) {
-  const [photos, setPhotos] = useState([]);
+  const [photos, setPhotos] = useState(() => pickRandomPhotoSample(count));
 
   const shuffle = () => {
-    const pool = [...IMAGE_LIST];
-    const picks = [];
-    const n = Math.min(count, pool.length);
-    for (let i = 0; i < n; i++) {
-      const idx = Math.floor(Math.random() * pool.length);
-      picks.push(pool.splice(idx, 1)[0]);
-    }
-    setPhotos(picks);
+    setPhotos(pickRandomPhotoSample(count));
   };
-
-  useEffect(() => {
-    shuffle();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   return (
     <Box sx={{ p: 2, textAlign: "center" }}>
       <Typography variant="h6" color="#d81b60" fontWeight="bold" gutterBottom>
         🎲 Random Photos
       </Typography>
-      <Typography variant="body2" sx={{ color: "#666", mb: 2 }}>
+      <Typography variant="body2" sx={{ color: "text.secondary", mb: 2 }}>
         Click shuffle to show a new set of random photos.
       </Typography>
       <Button variant="contained" size="small" onClick={shuffle} sx={{ bgcolor: "#ab47bc", color: "#fff", mb: 2 }}>
@@ -743,8 +559,8 @@ function RandomPhotosModule({ count = 6 }) {
       </Button>
       <Grid container spacing={1} sx={{ maxWidth: 360, mx: "auto" }}>
         {photos.map((p, i) => (
-          <Grid item xs={4} key={p + i}>
-            <Box component="img" src={p} sx={{ width: "100%", height: 80, objectFit: "cover", borderRadius: 1 }} />
+          <Grid size={{ xs: 4 }} key={p + i}>
+            <Box component="img" src={p} loading="lazy" alt={`Random memory ${i + 1}`} sx={{ width: "100%", height: 80, objectFit: "cover", borderRadius: 1 }} />
           </Grid>
         ))}
       </Grid>
@@ -752,44 +568,41 @@ function RandomPhotosModule({ count = 6 }) {
   );
 }
 
+const NIGHT_SKY_THOUGHTS = [
+  "The day you made me laugh until my stomach hurt. 😂",
+  "The day I realized I loved you. 💖",
+  "The day I missed you the most. 🌧️",
+  "The day we had our first 5-hour phone call. 📞",
+  "When I saw your selfie and smiled like an idiot. 🫣",
+  "The first time you called me by my nickname. 🥺",
+  "The night we stayed up until 4 AM talking. 🌙",
+  "When you said you were angry but still cared about me. 🥰",
+  "The exact moment I knew you were my person. 🌹",
+  "The day we resolved our biggest fight. 🤝",
+  "When you sent that sleepy, adorable voice note. 🎙️",
+  "Hearing your real laugh for the first time. 🔊",
+  "When you overthought things because you cared deeply. 🧠",
+  "That sunset where I wished you were next to me. 🌅",
+  "The time you made my bad mood disappear in seconds. 🪄",
+  "When you said 'no refunds' and I smiled. 🔒",
+  "The first time you texted 'I miss you' first. 💬",
+  "Our first selfie swap war. 📸",
+  "The first time we planned a virtual date. 🍕",
+  "The day you sent a random reassure message. 🫂",
+];
+
 function NightSky() {
   const [activeMemory, setActiveMemory] = useState(null);
-  const [stars, setStars] = useState([]);
-
-  useEffect(() => {
-    const starThoughts = [
-      "The day you made me laugh until my stomach hurt. 😂",
-      "The day I realized I loved you. 💖",
-      "The day I missed you the most. 🌧️",
-      "The day we had our first 5-hour phone call. 📞",
-      "When I saw your selfie and smiled like an idiot. 🫣",
-      "The first time you called me by my nickname. 🥺",
-      "The night we stayed up until 4 AM talking. 🌙",
-      "When you said you were angry but still cared about me. 🥰",
-      "The exact moment I knew you were my person. 🌹",
-      "The day we resolved our biggest fight. 🤝",
-      "When you sent that sleepy, adorable voice note. 🎙️",
-      "Hearing your real laugh for the first time. 🔊",
-      "When you overthought things because you cared deeply. 🧠",
-      "That sunset where I wished you were next to me. 🌅",
-      "The time you made my bad mood disappear in seconds. 🪄",
-      "When you said 'no refunds' and I smiled. 🔒",
-      "The first time you texted 'I miss you' first. 💬",
-      "Our first selfie swap war. 📸",
-      "The first time we planned a virtual date. 🍕",
-      "The day you sent a random reassure message. 🫂"
-    ];
-
-    const generatedStars = Array.from({ length: 40 }).map((_, i) => ({
+  const [stars] = useState(() =>
+    Array.from({ length: 40 }).map((_, i) => ({
       id: i,
       x: 5 + Math.random() * 90,
       y: 5 + Math.random() * 90,
       size: 2 + Math.random() * 3,
       pulse: 1 + Math.random() * 2,
-      thought: starThoughts[i % starThoughts.length]
-    }));
-    setStars(generatedStars);
-  }, []);
+      thought: NIGHT_SKY_THOUGHTS[i % NIGHT_SKY_THOUGHTS.length],
+    }))
+  );
 
   return (
     <Box sx={{ p: 2, textAlign: "center" }}>
@@ -961,92 +774,6 @@ function LoveMap() {
   );
 }
 
-function TypewriterFinalSequence({ onClose }) {
-  const [stage, setStage] = useState(0);
-  const [text, setText] = useState("");
-  
-  const messages = [
-    "Before you close this page...",
-    "I hope you always remember something.",
-    "You were loved on your good days.",
-    "You were loved on your bad days.",
-    "You were loved when you laughed.",
-    "You were loved when you cried.",
-    "You were loved when you felt strong.",
-    "You were loved when you felt broken.",
-    "And you'll be loved tomorrow too.",
-    "Out of all the people in this world,",
-    "all the places I could have been,",
-    "all the paths life could have taken,",
-    "I'm grateful every single day that they led me to you.",
-    "Meeting you was the best thing that ever happened to me. ❤️",
-    "For Kuttymaa, with all my love. 💖",
-    "See you in our next chapter..."
-  ];
-
-  useEffect(() => {
-    let timer;
-    let charIndex = 0;
-    let currentMsg = messages[stage];
-    
-    const type = () => {
-      if (charIndex <= currentMsg.length) {
-        setText(currentMsg.slice(0, charIndex));
-        charIndex++;
-        timer = setTimeout(type, 60);
-      } else {
-        timer = setTimeout(() => {
-          if (stage < messages.length - 1) {
-            setStage(stage + 1);
-            setText("");
-          } else {
-            setStage(stage + 1);
-          }
-        }, 2200);
-      }
-    };
-
-    type();
-
-    return () => clearTimeout(timer);
-  }, [stage]);
-
-  if (stage >= messages.length) {
-    return (
-      <Box sx={{ animation: "fadeIn 2s ease" }}>
-        <Typography variant="h3" sx={{ fontFamily: "'Caveat', cursive", color: "#ff4081", mb: 3 }}>
-          Forever Yours.
-        </Typography>
-        <Typography variant="body1" sx={{ color: "rgba(255,255,255,0.7)", mb: 4, fontFamily: "'Outfit', sans-serif" }}>
-          Forever yours, Kuttymaa! ❤️
-        </Typography>
-        <Button variant="contained" onClick={onClose} sx={{ bgcolor: "#ff4081", color: "#fff", borderRadius: 20 }}>
-          Back to Dashboard
-        </Button>
-      </Box>
-    );
-  }
-
-  return (
-    <Typography
-      sx={{
-        fontFamily: stage >= 12 ? "'Caveat', cursive" : "'Outfit', sans-serif",
-        fontSize: stage >= 12 ? { xs: "1.8rem", md: "2.8rem" } : { xs: "1.2rem", md: "1.8rem" },
-        lineHeight: 1.6,
-        fontWeight: stage >= 12 ? "bold" : "normal",
-        color: stage >= 13 ? "#ff4081" : "#fff",
-        minHeight: 100,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center"
-      }}
-    >
-      {text}
-      <Box component="span" sx={{ display: "inline-block", width: 3, height: "1.2em", bgcolor: "#ff4081", ml: 0.5, animation: "blink 1s step-end infinite" }} />
-    </Typography>
-  );
-}
-
 const COUPLE_QUIZ = [
   { q: "Where did we first start talking or meet?", options: ["At a party", "Online/chat", "Through friends", "At work"], a: "Online/chat", feedback: "Right — our story started with that first message. ❤️" },
   { q: "What's one thing I always compliment you about?", options: ["Your smile", "Your laughter", "Your kindness", "Your style"], a: "Your smile", feedback: "Yes — your smile lights up everything. 😊" },
@@ -1065,7 +792,7 @@ const COUPLE_QUIZ = [
   { q: "What's a topic I could talk about for hours with you?", options: ["Food", "Travel", "Dreams", "Music"], a: "Dreams", feedback: "I love dreaming about everything with you. ✨" },
   { q: "What small surprise brightens my day most?", options: ["A coffee", "A text message", "A random hug", "A song dedication"], a: "A text message", feedback: "A sweet message from you makes my day. 💌" },
   { q: "Which season do I like to spend with you the most?", options: ["Spring", "Summer", "Monsoon", "Winter"], a: "Monsoon", feedback: "Monsoon coziness with you is unmatched. ☔" },
-  { q: "What's one food I always ask you to shaWhy it counts: Your smile is the music that makes my heart dance. 🌺re?", options: ["Pizza", "Dessert", "Fries", "Biryani"], a: "Dessert", feedback: "We always save room for dessert together. 🍰" },
+  { q: "What's one food I always ask you to share?", options: ["Pizza", "Dessert", "Fries", "Biryani"], a: "Dessert", feedback: "We always save room for dessert together. 🍰" },
   { q: "What's a quirky thing we both laugh about?", options: ["Our inside jokes", "Our matching faces", "Our dance moves", "Our sleepy talks"], a: "Our inside jokes", feedback: "Inside jokes are our private little world. 🤭" },
   { q: "Which word describes our relationship best?", options: ["Comfort", "Adventure", "Mystery", "Routine"], a: "Comfort", feedback: "Comfort — being with you feels like home. 🏡" },
   { q: "How do I show love most often?", options: ["Words", "Actions", "Gifts", "Time"], a: "Actions", feedback: "I show love by doing things for you every day. ❤️" },
@@ -1127,7 +854,7 @@ function Confetti() {
 }
 
 // Polaroid Card helper component for photo memories
-function PolaroidCard({ img, caption, rotation }) {
+function PolaroidCard({ img, caption }) {
   return (
     <Card
       sx={{
@@ -1148,7 +875,7 @@ function PolaroidCard({ img, caption, rotation }) {
       }}
     >
       <Box sx={{ width: "100%", bgcolor: "#fff", display: "flex", justifyContent: "center" }}>
-        <img src={img} alt={caption} style={{ width: "100%", height: "auto", objectFit: "contain", display: "block" }} />
+        <img src={img} alt={caption} loading="lazy" style={{ width: "100%", height: "auto", objectFit: "contain", display: "block" }} />
       </Box>
       <Typography
         variant="h6"
@@ -1422,6 +1149,50 @@ function HeartRainBackground() {
   );
 }
 
+function PoemsCollectionCard({ poems, onOpenPoem }) {
+  return (
+    <Card sx={{ p: { xs: 2.5, md: 3.5 }, borderRadius: 6, height: "100%" }}>
+      <Typography variant="h6" color="secondary" fontWeight="bold" gutterBottom sx={{ fontFamily: "'Outfit', sans-serif" }}>
+        📜 Poems & Letters ({poems.length})
+      </Typography>
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5, maxHeight: 540, overflowY: "auto", pr: 0.5 }}>
+        {poems.map((p) => (
+          <Box
+            key={p.id}
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 2,
+              p: 1.5,
+              bgcolor: "rgba(233,30,99,0.05)",
+              borderRadius: 2.5,
+              border: "1px solid rgba(233,30,99,0.1)",
+            }}
+          >
+            <Box sx={{ display: "flex", alignItems: "center", gap: 2, minWidth: 0 }}>
+              <Box
+                component="img"
+                src={p.img}
+                alt={p.title}
+                loading="lazy"
+                sx={{ width: 58, height: 58, borderRadius: 2, objectFit: "cover", flexShrink: 0 }}
+              />
+              <Box sx={{ minWidth: 0 }}>
+                <Typography fontWeight="bold" noWrap>{p.title}</Typography>
+                <Typography variant="caption" color="text.secondary">Click to open handwritten poem</Typography>
+              </Box>
+            </Box>
+            <Button variant="contained" color="secondary" size="small" onClick={() => onOpenPoem(p)} sx={{ flexShrink: 0, borderRadius: 20 }}>
+              Open
+            </Button>
+          </Box>
+        ))}
+      </Box>
+    </Card>
+  );
+}
+
 function MemoryLane() {
   const [index, setIndex] = useState(null);
   const [openFolder, setOpenFolder] = useState(null);
@@ -1437,12 +1208,8 @@ function MemoryLane() {
     'last 5 months memories from my gallery 💖'
   ];
 
-  const getMediaSrc = (folder, file) =>
-    folder === 'last 5 months my gallery'
-      ? encodeURI(`/last 5 months my gallery/${file}`)
-      : encodeURI(`/image/${folder}/${file}`);
-
-  const isVideoFile = (file) => /\.(mp4|webm|mov|m4v|ogg)$/i.test(file);
+  const getMediaSrc = getGalleryMediaSrc;
+  const isVideoFile = isGalleryVideoFile;
 
   useEffect(() => {
     fetch('/image_index.json')
@@ -1462,7 +1229,7 @@ function MemoryLane() {
       </Typography>
       <Grid container spacing={3} sx={{ maxWidth: 1100, mx: 'auto' }}>
         {Object.entries(index).map(([folder, files], folderIndex) => (
-          <Grid item xs={12} sm={6} md={4} key={folder}>
+          <Grid size={{ xs: 12, sm: 6, md: 4 }} key={folder}>
             <Card sx={{ p: 2, borderRadius: 3, background: 'rgba(255,255,255,0.06)', minHeight: 190 }}>
               <Typography fontWeight="bold" sx={{ color: '#ffd54f', mb: 1 }}>{folder}</Typography>
               <Typography variant="subtitle1" align="center" sx={{ color: '#ff4081', display: 'block', mb: 1.5, fontWeight: 'bold', fontStyle: 'italic', letterSpacing: 0.5, textShadow: '0 2px 4px rgba(255, 64, 129, 0.2)' }}>
@@ -1470,7 +1237,7 @@ function MemoryLane() {
               </Typography>
 
               <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                {(files || []).slice(0, 6).map((f) =>
+                {(files || []).filter((f) => isGalleryMediaAvailable(folder, f)).slice(0, 6).map((f) =>
                   isVideoFile(f) ? (
                     <Box
                       component="video"
@@ -1487,6 +1254,7 @@ function MemoryLane() {
                       key={f}
                       src={getMediaSrc(folder, f)}
                       alt={f}
+                      loading="lazy"
                       sx={{ width: 80, height: 80, objectFit: 'cover', borderRadius: 1, border: '1px solid rgba(255,255,255,0.06)', cursor: 'pointer' }}
                       onClick={() => setOpenFolder(folder)}
                     />
@@ -1502,10 +1270,10 @@ function MemoryLane() {
       </Grid>
 
       <Dialog open={!!openFolder} onClose={() => setOpenFolder(null)} fullWidth maxWidth="lg">
-        <DialogTitle sx={{ bgcolor: '#fafafa' }}>{openFolder}</DialogTitle>
-        <DialogContent sx={{ bgcolor: '#fff' }}>
-          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 }}>
-            {(index?.[openFolder] || []).map((f) => (
+        <DialogTitle>{openFolder}</DialogTitle>
+        <DialogContent>
+          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 1.5 }}>
+            {(index?.[openFolder] || []).filter((f) => isGalleryMediaAvailable(openFolder, f)).map((f) => (
               <Box key={f} sx={{ textAlign: 'center' }}>
                 {isVideoFile(f) ? (
                   <Box
@@ -1535,7 +1303,101 @@ function MemoryLane() {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState("home");
+  const validTabIds = useMemo(
+    () => new Set(["home", ...MODULES_REGISTRY.map((m) => m.id)]),
+    []
+  );
+  const [activeTab, setActiveTab] = useState(() => {
+    if (typeof window === "undefined") return "home";
+    const match = window.location.hash.match(/^#tab=([a-z0-9_-]+)$/i);
+    const candidate = match?.[1];
+    return candidate && ["home", ...MODULES_REGISTRY.map((m) => m.id)].includes(candidate)
+      ? candidate
+      : "home";
+  });
+  const [themeMode, setThemeMode] = useState(() => {
+    if (typeof window === "undefined") return "light";
+    return localStorage.getItem("kuttymaa_theme_mode") === "dark" ? "dark" : "light";
+  });
+  const [recentModuleIds, setRecentModuleIds] = useState(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const parsed = JSON.parse(localStorage.getItem("kuttymaa_recent_modules") || "[]");
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  });
+  const pwa = usePwaState();
+
+  const toggleTheme = useCallback(() => {
+    setThemeMode((prev) => {
+      const next = prev === "dark" ? "light" : "dark";
+      localStorage.setItem("kuttymaa_theme_mode", next);
+      trackEvent("theme_change", { mode: next });
+      return next;
+    });
+  }, []);
+
+  const navigateToTab = useCallback(
+    (nextTab) => {
+      const target = validTabIds.has(nextTab) ? nextTab : "home";
+      setActiveTab(target);
+      const mod = MODULES_REGISTRY.find((m) => m.id === target);
+      const nextTitle = mod ? `${mod.title} • Kuttymaa` : "Kuttymaa ❤️ Dashboard";
+      document.title = nextTitle;
+      const hashUrl = target === "home" ? "#home" : `#tab=${target}`;
+      if (window.location.hash !== hashUrl) {
+        window.history.pushState(null, "", hashUrl);
+      }
+      trackPageView(target === "home" ? "/" : `/#${target}`, nextTitle);
+      trackEvent("module_view", { module: target });
+      if (target !== "home") {
+        setRecentModuleIds((prev) => {
+          const updated = [target, ...prev.filter((id) => id !== target)].slice(0, 6);
+          try {
+            localStorage.setItem("kuttymaa_recent_modules", JSON.stringify(updated));
+          } catch {
+            // Ignore quota errors
+          }
+          return updated;
+        });
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    [validTabIds]
+  );
+
+  useEffect(() => {
+    const handleHashChange = () => {
+      const match = window.location.hash.match(/^#tab=([a-z0-9_-]+)$/i);
+      const candidate = match?.[1];
+      setActiveTab(candidate && validTabIds.has(candidate) ? candidate : "home");
+    };
+    window.addEventListener("hashchange", handleHashChange);
+    return () => window.removeEventListener("hashchange", handleHashChange);
+  }, [validTabIds]);
+
+  const muiTheme = useMemo(
+    () =>
+      createTheme({
+        palette: {
+          mode: themeMode,
+          primary: { main: "#e91e63" },
+          secondary: { main: "#9c27b0" },
+          background: {
+            default: themeMode === "dark" ? "#0d0816" : "#fff7fa",
+            paper: themeMode === "dark" ? "#171122" : "#ffffff",
+          },
+        },
+        shape: { borderRadius: 14 },
+        typography: {
+          fontFamily: "'Outfit', 'Inter', 'Roboto', sans-serif",
+        },
+      }),
+    [themeMode]
+  );
+
   const [reasonsCount, setReasonsCount] = useState(1247);
   const [currentReason, setCurrentReason] = useState("");
   const [reasonsDialogOpen, setReasonsDialogOpen] = useState(false);
@@ -1583,27 +1445,6 @@ export default function App() {
     if (audioRef.current) audioRef.current.volume = 0.3;
   }, []);
 
-  // Suppress a noisy React runtime warning about non-boolean attributes
-  // (this filters only that specific message; real errors still appear)
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const orig = console.error.bind(console);
-    console.error = (...args) => {
-      try {
-        const msg = String(args[0] || "");
-        if (msg.includes("Received `%s` for a non-boolean attribute") && msg.includes("item")) {
-          return;
-        }
-      } catch (e) {
-        // fallthrough
-      }
-      orig(...args);
-    };
-    return () => {
-      console.error = orig;
-    };
-  }, []);
-
   // Vault unlock handler
   const handleUnlockVault = () => {
     if (!vaultPinRequired) {
@@ -1619,6 +1460,7 @@ export default function App() {
       if (pin === "250824") {
         setVaultUnlocked(true);
         setVaultError("");
+        trackEvent("vault_unlock", { method: "pin" });
       } else {
         setVaultError("Pin is incorrect. Please enter 250824.");
       }
@@ -1680,24 +1522,21 @@ export default function App() {
 
   // Time Capsule
   const [capsuleMessage, setCapsuleMessage] = useState("");
-  const [capsuleSaved, setCapsuleSaved] = useState(false);
+  const [capsuleSaved, setCapsuleSaved] = useState(() =>
+    typeof window !== "undefined" ? Boolean(localStorage.getItem("kuttymaa_capsule")) : false
+  );
 
   const saveCapsule = () => {
     if (capsuleMessage.trim()) {
       localStorage.setItem("kuttymaa_capsule", capsuleMessage);
       setCapsuleSaved(true);
+      trackEvent("time_capsule_seal");
     }
   };
-
-  useEffect(() => {
-    const saved = localStorage.getItem("kuttymaa_capsule");
-    if (saved) setCapsuleSaved(true);
-  }, []);
 
   // Heartbeat Moment
   const [heartbeatActive, setHeartbeatActive] = useState(false);
   const [heartbeatStage, setHeartbeatStage] = useState(0); // 0: heart, 1: text, 2: credits
-  const heartbeatAudioRef = useRef(null);
 
   const triggerHeartbeat = () => {
     // Stop and close everything else
@@ -1830,14 +1669,6 @@ export default function App() {
     return () => clearInterval(id);
   }, []);
 
-  // Random Memory
-  const [currentMemory, setCurrentMemory] = useState(null);
-  const pickRandomMemory = () => {
-    const idx = Math.floor(Math.random() * MEMORIES.length);
-    setCurrentMemory(MEMORIES[idx]);
-  };
-  const closeMemory = () => setCurrentMemory(null);
-
   // Voice Notes
   const [openVoiceNote, setOpenVoiceNote] = useState(null); // index 0/1/2
   const voiceNoteAudioRef = useRef(null);
@@ -1895,9 +1726,6 @@ export default function App() {
     setVoiceNotePlaying(false);
     setVoiceNoteProgress(0);
   };
-
-  // Secret Final Surprise
-  const [openFinalSurprise, setOpenFinalSurprise] = useState(false);
 
   const handleVideoPlay = () => {
     if (isPlaying) {
@@ -2064,9 +1892,6 @@ export default function App() {
     setOpenVideoSurprise(true);
   };
 
-  // Auto-play hint overlay state
-  const [showMusicHint, setShowMusicHint] = useState(true);
-
   const togglePlay = () => {
     if (isPlaying) {
       audioRef.current.pause();
@@ -2074,7 +1899,6 @@ export default function App() {
       audioRef.current.play().catch((err) => {
         console.log("Audio playback blocked by browser autofile policies:", err);
       });
-      setShowMusicHint(false);
     }
     setIsPlaying(!isPlaying);
   };
@@ -2135,330 +1959,73 @@ export default function App() {
   ];
 
 
+  const isDark = themeMode === "dark";
+
   return (
-    <Box
-      sx={{
-        minHeight: "100vh",
-        background: "linear-gradient(135deg, #ff9a9e 0%, #fecfef 35%, #ffd1ff 70%, #ffc3a0 100%)",
-        backgroundSize: "400% 400%",
-        animation: "gradientFlow 15s ease infinite",
-        overflow: "hidden",
-        position: "relative",
-        pb: 8,
-      }}
-    >
-      {/* Background Audio */}
-      <audio
-        ref={audioRef}
-        loop
-        src="/MINE KUTTYMAA SONGS.mp3"
-      />
-
-      {/* Letter Audio */}
-      <audio
-        ref={letterAudioRef}
-        loop
-        src="/Thalli-Pogathey.mp3"
-      />
-
-      {/* Surprise Audio */}
-      <audio
-        ref={surpriseAudioRef}
-        loop
-        src="/Maru-Varthai-Pesathey-MassTamilan.com.mp3"
-      />
-
-      {/* Heart Rain Background */}
-      <HeartRainBackground />
-
-      {/* Floating Music Player Card */}
+    <ThemeProvider theme={muiTheme}>
+      <CssBaseline />
       <Box
         sx={{
-          position: "fixed",
-          top: 20,
-          right: 20,
-          zIndex: 1000,
+          minHeight: "100vh",
+          background: isDark
+            ? "linear-gradient(135deg, #0d0816 0%, #1b0f26 45%, #241020 100%)"
+            : "linear-gradient(135deg, #ff9a9e 0%, #fecfef 35%, #ffd1ff 70%, #ffc3a0 100%)",
+          backgroundSize: "400% 400%",
+          animation: "gradientFlow 15s ease infinite",
+          overflowX: "clip",
+          position: "relative",
           display: "flex",
           flexDirection: "column",
-          alignItems: "flex-end",
         }}
       >
-        <Card
-          onClick={togglePlay}
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            gap: 1.5,
-            p: 1.5,
-            borderRadius: 50,
-            background: "rgba(255, 255, 255, 0.45)",
-            backdropFilter: "blur(12px)",
-            border: "1px solid rgba(255, 255, 255, 0.5)",
-            boxShadow: "0 10px 30px rgba(255, 64, 129, 0.15)",
-            cursor: "pointer",
-            transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
-            "&:hover": {
-              background: "rgba(255, 255, 255, 0.7)",
-              transform: "scale(1.05)",
-            },
-          }}
-        >
-          <Box
-            sx={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: 36,
-              height: 36,
-              borderRadius: "50%",
-              background: "linear-gradient(45deg, #ff4081, #ff80ab)",
-              color: "#fff",
-              animation: isPlaying ? "spin 4s linear infinite" : "none",
-            }}
-          >
-            <MusicNoteIcon />
-          </Box>
-          <Typography
-            variant="body2"
-            fontWeight="bold"
-            sx={{
-              color: "#d81b60",
-              pr: 1.5,
-              display: { xs: "none", sm: "block" },
-              fontFamily: "'Outfit', sans-serif",
-            }}
-          >
-            {isPlaying ? "Music Playing" : "Play Music"}
-          </Typography>
-          <IconButton size="small" sx={{ color: "#d81b60", p: 0.5 }}>
-            {isPlaying ? <VolumeUpIcon /> : <VolumeOffIcon />}
-          </IconButton>
-        </Card>
+        <Navbar
+          activeTab={activeTab}
+          onNavigate={navigateToTab}
+          themeMode={themeMode}
+          onToggleTheme={toggleTheme}
+          isPlayingMusic={isPlaying}
+          onToggleMusic={togglePlay}
+          pwa={pwa}
+          vaultUnlocked={vaultUnlocked}
+        />
 
-        {showMusicHint && !isPlaying && (
-          <Box
-            sx={{
-              mt: 1.5,
-              bgcolor: "rgba(216, 27, 96, 0.85)",
-              color: "#fff",
-              px: 2,
-              py: 0.8,
-              borderRadius: 3,
-              fontSize: "0.85rem",
-              fontFamily: "'Outfit', sans-serif",
-              boxShadow: "0 5px 15px rgba(0,0,0,0.15)",
-              animation: "bounce 2s infinite",
-              pointerEvents: "none",
-              position: "relative",
-              "&::after": {
-                content: '""',
-                position: "absolute",
-                top: -6,
-                right: 25,
-                borderWidth: "0 6px 6px 6px",
-                borderStyle: "solid",
-                borderColor: "transparent transparent rgba(216, 27, 96, 0.85) transparent",
-              },
-            }}
-          >
-            Tap to play background song! 🎵
-          </Box>
-        )}
-      </Box>
+        {/* Heart Rain Background */}
+        <HeartRainBackground />
 
-      <Container maxWidth="lg" sx={{ position: "relative", zIndex: 10 }}>
-        {/* Hero Section */}
-        <Box sx={{ textAlign: "center", py: { xs: 8, md: 10 }, position: "relative", zIndex: 1 }}>
-          <Box sx={{ display: "inline-block", position: "relative", mb: 3, overflow: "visible" }}>
-            <Box
-              sx={{
-                position: "absolute",
-                top: -15,
-                left: -15,
-                right: -15,
-                bottom: -15,
-                borderRadius: "50%",
-                border: "2px dashed #ff4081",
-                animation: "spin 25s linear infinite",
-              }}
-            />
-            <Typography
-              variant="h1"
-              fontWeight="bold"
-              sx={{
-                fontFamily: "'Pacifico', cursive",
-                background: "linear-gradient(45deg, #e91e63, #ff4081, #ba68c8)",
-                WebkitBackgroundClip: "text",
-                backgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                fontSize: { xs: "2.5rem", md: "4.5rem" },
-                mb: 1,
-                px: 2,
-                pb: 1,
-                filter: "drop-shadow(0px 4px 8px rgba(0,0,0,0.15))",
-                animation: "pulseText 3s ease-in-out infinite",
-                overflow: "visible",
-                lineHeight: 1.3,
-              }}
-            >
-              Forever yours, Kuttymaa! ❤️
-            </Typography>
-          </Box>
-
-          <Typography
-            variant="h5"
-            sx={{
-              color: "#6a1b9a",
-              mb: 6,
-              fontWeight: 500,
-              fontFamily: "'Outfit', sans-serif",
-              fontSize: { xs: "1.1rem", md: "1.6rem" },
-              letterSpacing: "0.5px",
-            }}
-          >
-            Every single moment with you is like a beautiful dream come true ✨
-          </Typography>
-
-          <Box
-            sx={{
-              position: "relative",
-              display: "inline-block",
-              "&::before": {
-                content: '""',
-                position: "absolute",
-                top: 15,
-                left: 15,
-                right: -15,
-                bottom: -15,
-                border: "4px solid rgba(255, 64, 129, 0.3)",
-                borderRadius: "50%",
-                zIndex: 0,
-              },
-            }}
-          >
-              <Box
-              component="img"
-              src="/image/profile/WhatsApp Image 2026-06-16 at 2.46.36 PM.jpeg"
-              alt="Kuttymaa"
-              sx={{
-                width: { xs: 260, md: 320 },
-                height: { xs: 260, md: 320 },
-                borderRadius: "50%",
-                objectFit: "cover",
-                border: "10px solid #ffffff",
-                boxShadow: "0 25px 55px rgba(0,0,0,0.25)",
-                position: "relative",
-                zIndex: 1,
-                transition: "all 0.5s cubic-bezier(0.4, 0, 0.2, 1)",
-                "&:hover": {
-                  transform: "scale(1.04) rotate(4deg)",
-                  borderColor: "#fecfef",
-                },
-              }}
-            />
-            {/* Glowing heart overlay icon */}
-            <Box
-              sx={{
-                position: "absolute",
-                bottom: 10,
-                right: 25,
-                bgcolor: "#ffffff",
-                borderRadius: "50%",
-                p: 1.5,
-                boxShadow: "0 10px 20px rgba(255,64,129,0.3)",
-                zIndex: 2,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                animation: "heartbeat 1.5s infinite",
-              }}
-            >
-              <FavoriteIcon sx={{ color: "#ff4081", fontSize: 28 }} />
-            </Box>
-
-            {/* Scavenger Heart 1 */}
-            {!foundHearts.includes(1) && (
-              <IconButton
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleFindHeart(1);
-                }}
-                sx={{
-                  position: "absolute",
-                  top: 20,
-                  left: 20,
-                  color: "rgba(255, 64, 129, 0.35)",
-                  zIndex: 3,
-                  p: 0.5,
-                  "&:hover": { color: "#ff4081", transform: "scale(1.3)" },
-                  transition: "all 0.2s",
-                }}
-              >
-                <FavoriteIcon sx={{ fontSize: 18 }} />
-              </IconButton>
-            )}
-          </Box>
-        </Box>
-
-        {/* Dashboard Tab Bar */}
-        <Box sx={{ display: "flex", justifyContent: "center", gap: 1.5, flexWrap: "wrap", mt: 2, mb: 4, position: "relative", zIndex: 10 }}>
-          {[
-            { id: "home", label: "🏠 Home & Stats" },
-            { id: "memories", label: "🎬 Memory Lane" },
-            { id: "musicplayer", label: "🎧 Music Player" },
-            { id: "videoplayer", label: "🎥 Video Player" },
-            { id: "birthday", label: "🎂 Birthday" },
-            { id: "vault", label: "💌 Love Vault" },
-            { id: "notes", label: "📝 Notes" },
-            { id: "journey", label: "✨ Our Journey" },
-            { id: "arcade", label: "🕹️ Arcade Hub" },
-            { id: "cosmos", label: "🌌 Sky & Map" },
-            { id: "future", label: "🌸 Future Trail" },
-            { id: "extras", label: "✨ Extras" },
-            { id: "safeplace", label: "🤍 Safe Place" },
-            { id: "changed", label: "🌹 Things Changed" },
-            { id: "througheyes", label: "✨ Through My Eyes" },
-            { id: "lucky", label: "🫂 Lucky" },
-            { id: "hug", label: "🤗 Hug Me" },
-            { id: "endings", label: "📖 Endings" },
-            { id: "sleep", label: "🌙 Sleep" },
-            { id: "secret", label: "❤️ Secret" }
-          ].map((tab) => (
-            <Button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              variant={activeTab === tab.id ? "contained" : "outlined"}
-              sx={{
-                borderRadius: 50,
-                px: { xs: 2, sm: 3 },
-                py: 1,
-                fontFamily: "'Outfit', sans-serif",
-                fontWeight: "bold",
-                fontSize: "0.85rem",
-                color: activeTab === tab.id ? "#fff" : "#ff4081",
-                bgcolor: activeTab === tab.id ? "#ff4081" : "rgba(255,255,255,0.65)",
-                borderColor: "#ff4081",
-                backdropFilter: "blur(8px)",
-                boxShadow: activeTab === tab.id ? "0 8px 20px rgba(255, 64, 129, 0.3)" : "none",
-                "&:hover": {
-                  bgcolor: activeTab === tab.id ? "#d81b60" : "rgba(255, 64, 129, 0.1)",
-                  borderColor: "#d81b60"
-                },
-                transition: "all 0.3s ease"
-              }}
-            >
-              {tab.label}
-            </Button>
-          ))}
-        </Box>
-
-        {/* Home Tab Panel */}
-        <AnimatePresence mode="wait">
-          {activeTab === "home" && (
-            <MotionBox key="home" variants={SECTION_MOTION} initial="hidden" animate="visible" exit="exit" transition={SECTION_TRANSITION} sx={{ mt: 2 }}>
-            <Grid container spacing={4}>
-              <Grid item xs={12} md={6}>
-                <Card sx={{ p: 4, borderRadius: 6, background: "rgba(255,255,255,0.9)", border: "2px solid rgba(255,64,129,0.15)", textAlign: "center", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center" }}>
+        <Container maxWidth="lg" sx={{ position: "relative", zIndex: 10, pt: { xs: 2, md: 3 }, pb: 4, flex: 1 }}>
+          {/* Home Tab Panel */}
+          <Suspense fallback={<LoadingScreen message="Opening module..." />}>
+          <AnimatePresence mode="wait">
+            {activeTab === "home" && (
+              <MotionBox key="home" variants={SECTION_MOTION} initial="hidden" animate="visible" exit="exit" transition={SECTION_TRANSITION} sx={{ mt: 1 }}>
+              <HomeDashboard
+                onNavigate={navigateToTab}
+                recentModuleIds={recentModuleIds}
+                timeElapsed={timeElapsed}
+                pwa={pwa}
+                vaultUnlocked={vaultUnlocked}
+              />
+              <Grid container spacing={4}>
+                <Grid size={{ xs: 12, md: 6 }}>
+                  <Card sx={{ p: 4, borderRadius: 6, border: "2px solid rgba(255,64,129,0.2)", textAlign: "center", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", position: "relative" }}>
+                    {!foundHearts.includes(1) && (
+                      <IconButton
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleFindHeart(1);
+                        }}
+                        aria-label="Secret heart 1"
+                        sx={{
+                          position: "absolute",
+                          top: 14,
+                          left: 14,
+                          color: "rgba(255, 64, 129, 0.3)",
+                          "&:hover": { color: "#ff4081", transform: "scale(1.2)" },
+                        }}
+                      >
+                        <FavoriteIcon sx={{ fontSize: 18 }} />
+                      </IconButton>
+                    )}
                   <Typography variant="h5" color="#c2185b" fontWeight="bold" gutterBottom sx={{ fontFamily: "'Outfit', sans-serif" }}>
                     Reasons I Love You Counter
                   </Typography>
@@ -2473,6 +2040,7 @@ export default function App() {
                       const randomReason = REASONS_I_LOVE_YOU[Math.floor(Math.random() * REASONS_I_LOVE_YOU.length)];
                       setCurrentReason(randomReason);
                       setReasonsDialogOpen(true);
+                      trackEvent("reveal_reason", { count: next });
                     }}
                     sx={{ bgcolor: "#ff4081", color: "#fff", borderRadius: 20, px: 4, py: 1.2, fontWeight: "bold", "&:hover": { bgcolor: "#d81b60" } }}
                   >
@@ -2484,8 +2052,8 @@ export default function App() {
                 </Card>
               </Grid>
 
-              <Grid item xs={12} md={6}>
-                <Card sx={{ p: 4, borderRadius: 6, background: "rgba(255,255,255,0.9)", border: "1.5px solid rgba(255,255,255,0.6)", height: "100%" }}>
+              <Grid size={{ xs: 12, md: 6 }}>
+                <Card sx={{ p: 4, borderRadius: 6, border: "1.5px solid rgba(255,255,255,0.2)", height: "100%" }}>
                   <Typography variant="h6" color="#d81b60" fontWeight="bold" gutterBottom sx={{ fontFamily: "'Outfit', sans-serif", mb: 3 }}>
                     🧠 Inside My Head
                   </Typography>
@@ -2506,15 +2074,15 @@ export default function App() {
                 </Card>
               </Grid>
 
-              <Grid item xs={12} md={6}>
-                <Card sx={{ p: 4, borderRadius: 6, background: "rgba(255,255,255,0.9)", border: "1.5px solid rgba(255,255,255,0.6)", height: "100%" }}>
+              <Grid size={{ xs: 12, md: 6 }}>
+                <Card sx={{ p: 4, borderRadius: 6, border: "1.5px solid rgba(255,255,255,0.2)", height: "100%" }}>
                   <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1, mb: 3 }}>
                     <AccessTimeIcon sx={{ color: "#e91e63", fontSize: 28 }} />
                     <Typography variant="h5" fontWeight="bold" color="#d81b60" sx={{ fontFamily: "'Outfit', sans-serif" }}>
                       Our Time Together...
                     </Typography>
                     {!foundHearts.includes(4) && (
-                      <IconButton onClick={() => handleFindHeart(4)} sx={{ color: "rgba(255, 64, 129, 0.25)", p: 0.5, "&:hover": { color: "#ff4081" } }}>
+                      <IconButton onClick={() => handleFindHeart(4)} aria-label="Secret heart 4" sx={{ color: "rgba(255, 64, 129, 0.25)", p: 0.5, "&:hover": { color: "#ff4081" } }}>
                         <FavoriteIcon sx={{ fontSize: 18 }} />
                       </IconButton>
                     )}
@@ -2526,7 +2094,7 @@ export default function App() {
                       { label: "Minutes", value: timeElapsed.minutes },
                       { label: "Seconds", value: timeElapsed.seconds }
                     ].map((item) => (
-                      <Grid item xs={6} sm={3} key={item.label} sx={{ textAlign: "center" }}>
+                      <Grid size={{ xs: 6, sm: 3 }} key={item.label} sx={{ textAlign: "center" }}>
                         <Box sx={{ p: 2, bgcolor: "rgba(233,30,99,0.04)", borderRadius: 3, border: "1.5px solid rgba(233,30,99,0.1)" }}>
                           <Typography sx={{ fontFamily: "'Pacifico', cursive", fontSize: "1.8rem", color: "#e91e63" }}>
                             {String(item.value).padStart(2, "0")}
@@ -2544,8 +2112,8 @@ export default function App() {
                 </Card>
               </Grid>
 
-              <Grid item xs={12} md={6}>
-                <Card sx={{ p: 4, borderRadius: 6, background: "rgba(255,255,255,0.9)", border: "1.5px solid rgba(255,255,255,0.6)", height: "100%" }}>
+              <Grid size={{ xs: 12, md: 6 }}>
+                <Card sx={{ p: 4, borderRadius: 6, border: "1.5px solid rgba(255,255,255,0.2)", height: "100%" }}>
                   <Typography variant="h6" color="#d81b60" fontWeight="bold" gutterBottom sx={{ fontFamily: "'Outfit', sans-serif" }}>
                     📊 Playful Stats
                   </Typography>
@@ -2556,7 +2124,7 @@ export default function App() {
                       { title: "Times She Said 'I'm Angry' 😂", value: "99+ times" },
                       { title: "Times She Made Me Smile 😊", value: "Infinite" }
                     ].map((stat) => (
-                      <Grid item xs={6} key={stat.title}>
+                      <Grid size={{ xs: 6 }} key={stat.title}>
                         <Box sx={{ p: 2, bgcolor: "rgba(233,30,99,0.03)", borderRadius: 3, height: "100%" }}>
                           <Typography variant="body2" sx={{ color: "#555", fontWeight: "bold", fontSize: "0.85rem", mb: 1 }}>{stat.title}</Typography>
                           <Typography variant="h6" color="#c2185b" fontWeight="bold">{stat.value}</Typography>
@@ -2567,8 +2135,8 @@ export default function App() {
                 </Card>
               </Grid>
 
-              <Grid item xs={12} md={6}>
-                <Card sx={{ p: 4, borderRadius: 6, background: "rgba(255,255,255,0.9)", border: "1.5px solid rgba(255,255,255,0.6)", height: "100%" }}>
+              <Grid size={{ xs: 12, md: 6 }}>
+                <Card sx={{ p: 4, borderRadius: 6, border: "1.5px solid rgba(255,255,255,0.2)", height: "100%" }}>
                   <Typography variant="h6" color="#d81b60" fontWeight="bold" gutterBottom sx={{ fontFamily: "'Outfit', sans-serif" }}>
                     📞 Missed Calls From My Heart
                   </Typography>
@@ -2591,10 +2159,10 @@ export default function App() {
                 </Card>
               </Grid>
 
-              <Grid item xs={12} md={6}>
-                <Card sx={{ p: 4, borderRadius: 6, background: "rgba(255,255,255,0.9)", border: "1.5px solid rgba(255,255,255,0.6)", height: "100%" }}>
+              <Grid size={{ xs: 12, md: 6 }}>
+                <Card sx={{ p: 4, borderRadius: 6, border: "1.5px solid rgba(255,255,255,0.2)", height: "100%" }}>
                   <Typography variant="h6" color="#d81b60" fontWeight="bold" gutterBottom sx={{ fontFamily: "'Outfit', sans-serif" }}>
-                    � Contact Info
+                    📞 Contact Info
                   </Typography>
                   <Box sx={{ display: "flex", flexDirection: "column", gap: 2, mt: 2 }}>
                     {[
@@ -2611,10 +2179,10 @@ export default function App() {
                 </Card>
               </Grid>
 
-              <Grid item xs={12} md={6}>
-                <Card sx={{ p: 4, borderRadius: 6, background: "rgba(255,255,255,0.9)", border: "1.5px solid rgba(255,255,255,0.6)", height: "100%" }}>
+              <Grid size={{ xs: 12, md: 6 }}>
+                <Card sx={{ p: 4, borderRadius: 6, border: "1.5px solid rgba(255,255,255,0.2)", height: "100%" }}>
                   <Typography variant="h6" color="#d81b60" fontWeight="bold" gutterBottom sx={{ fontFamily: "'Outfit', sans-serif" }}>
-                    �😂 Things Kuttymaa Does (Affectionate Roasts)
+                    😂 Things Kuttymaa Does (Affectionate Roasts)
                   </Typography>
                   <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5, mt: 2 }}>
                     {[
@@ -2632,8 +2200,8 @@ export default function App() {
                 </Card>
               </Grid>
 
-              <Grid item xs={12}>
-                <Card sx={{ p: 4, borderRadius: 6, background: "rgba(255,255,255,0.9)", border: "2px solid rgba(255,64,129,0.15)" }}>
+              <Grid size={{ xs: 12 }}>
+                <Card sx={{ p: 4, borderRadius: 6, border: "2px solid rgba(255,64,129,0.2)" }}>
                   <Typography variant="h6" color="#d81b60" fontWeight="bold" gutterBottom sx={{ fontFamily: "'Outfit', sans-serif" }}>
                     📜 Terms & Conditions of Loving Kuttymaa
                   </Typography>
@@ -2644,10 +2212,10 @@ export default function App() {
                       { art: "Article 3", text: "Must listen to random, long stories with absolute enthusiasm." },
                       { art: "Article 4", text: "Must love her forever. Agreement expires: NEVER." }
                     ].map((tc) => (
-                      <Grid item xs={12} sm={6} key={tc.art}>
+                      <Grid size={{ xs: 12, sm: 6 }} key={tc.art}>
                         <Box sx={{ p: 2, bgcolor: "rgba(233,30,99,0.03)", borderRadius: 3, height: "100%", borderLeft: "4px solid #ff4081" }}>
                           <Typography variant="body2" fontWeight="bold" color="#c2185b">{tc.art}</Typography>
-                          <Typography variant="body2" color="#555">{tc.text}</Typography>
+                          <Typography variant="body2" color="text.secondary">{tc.text}</Typography>
                         </Box>
                       </Grid>
                     ))}
@@ -2656,32 +2224,31 @@ export default function App() {
               </Grid>
 
               {/* Personalized Awards */}
-              <Grid item xs={12}>
+              <Grid size={{ xs: 12 }}>
                 <Box sx={{ py: 2 }}>
                   <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1, mb: 4 }}>
-                    <EmojiEventsIcon sx={{ color: "white", fontSize: 30 }} />
-                    <Typography variant="h4" fontWeight="bold" color="white" sx={{ fontFamily: "'Outfit',sans-serif", textShadow: "0 4px 10px rgba(106,27,154,0.2)" }}>
+                    <EmojiEventsIcon sx={{ color: isDark ? "#ffd54f" : "#c2185b", fontSize: 30 }} />
+                    <Typography variant="h4" fontWeight="bold" sx={{ fontFamily: "'Outfit',sans-serif", color: isDark ? "#fff" : "#3a0e26" }}>
                       Personalized Awards 🏆
                     </Typography>
                   </Box>
                   <Grid container spacing={3} sx={{ alignItems: "stretch", justifyContent: "center" }}>
                     {FUNNY_AWARDS.map((award, i) => (
-                      <Grid item xs={12} sm={6} md={3} key={i}>
+                      <Grid size={{ xs: 12, sm: 6, md: 3 }} key={i}>
                         <Card sx={{
                           height: "100%", p: 3, borderRadius: 5, textAlign: "center",
                           display: "flex", flexDirection: "column", alignItems: "center",
-                          background: "rgba(255,255,255,0.9)", backdropFilter: "blur(10px)",
-                          boxShadow: "0 10px 30px rgba(0,0,0,0.1)",
+                          boxShadow: "0 10px 30px rgba(0,0,0,0.08)",
                           transition: "all 0.3s ease",
                           "&:hover": { transform: "translateY(-8px)", boxShadow: "0 15px 40px rgba(255,213,79,0.3)" }
                         }}>
-                          <Box sx={{ mb: 2, p: 2, borderRadius: "50%", bgcolor: "rgba(0,0,0,0.03)" }}>
+                          <Box sx={{ mb: 2, p: 2, borderRadius: "50%", bgcolor: "rgba(233,30,99,0.05)" }}>
                             {award.icon}
                           </Box>
-                          <Typography variant="h6" fontWeight="bold" sx={{ fontFamily: "'Outfit',sans-serif", color: "#374151", mb: 1, fontSize: "1.1rem" }}>
+                          <Typography variant="h6" fontWeight="bold" sx={{ fontFamily: "'Outfit',sans-serif", mb: 1, fontSize: "1.1rem" }}>
                             {award.title}
                           </Typography>
-                          <Typography sx={{ fontFamily: "'Outfit',sans-serif", color: "#616161", fontSize: "0.9rem", flexGrow: 1 }}>
+                          <Typography sx={{ fontFamily: "'Outfit',sans-serif", color: "text.secondary", fontSize: "0.9rem", flexGrow: 1 }}>
                             {award.reason}
                           </Typography>
                         </Card>
@@ -2691,7 +2258,7 @@ export default function App() {
                 </Box>
               </Grid>
              {/* A Message From Me to You */}
-             <Grid item xs={12}>
+             <Grid size={{ xs: 12 }}>
                <Card sx={{ 
                  p: 0, 
                  borderRadius: 6, 
@@ -2772,17 +2339,17 @@ export default function App() {
         {/* Memories Tab Panel */}
         {activeTab === "memories" && (
           <MotionBox key="memories" variants={SECTION_MOTION} initial="hidden" animate="visible" exit="exit" transition={SECTION_TRANSITION} sx={{ mt: 2 }}>
-            {/* Netflix Carousel removed per request */}
+            <PictureGallery onVideoPlay={stopBackgroundAndMemoryAudio} />
 
             {/* Polaroid Memory Grid */}
             <Box sx={{ mb: 6 }}>
-              <Typography variant="h5" align="center" color="white" fontWeight="bold" mb={4} sx={{ fontFamily: "'Outfit', sans-serif" }}>
+              <Typography variant="h5" align="center" fontWeight="bold" mb={4} sx={{ fontFamily: "'Outfit', sans-serif", color: isDark ? "#fff" : "#3a0e26" }}>
                 📸 Polaroid Memories
               </Typography>
               <Grid container spacing={4} sx={{ flexDirection: "column", alignItems: "center" }}>
                 {MEMORIES.map((m, i) => (
-                  <Grid item xs={12} sm={10} md={8} key={i} sx={{ width: "100%", maxWidth: 640 }}>
-                    <PolaroidCard img={m.img} caption={m.story} rotation={i % 2 === 0 ? -2 : 2} />
+                  <Grid size={{ xs: 12, sm: 10, md: 8 }} key={i} sx={{ width: "100%", maxWidth: 640 }}>
+                    <PolaroidCard img={m.img} caption={m.story} />
                   </Grid>
                 ))}
               </Grid>
@@ -2793,14 +2360,14 @@ export default function App() {
             {/* Soundtracks */}
             <Box sx={{ mb: 6 }}>
               <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1, mb: 4 }}>
-                <LibraryMusicIcon sx={{ color: "white", fontSize: 28 }} />
-                <Typography variant="h5" fontWeight="bold" color="white" sx={{ fontFamily: "'Outfit', sans-serif" }}>
+                <LibraryMusicIcon sx={{ color: isDark ? "#f48fb1" : "#c2185b", fontSize: 28 }} />
+                <Typography variant="h5" fontWeight="bold" sx={{ fontFamily: "'Outfit', sans-serif", color: isDark ? "#fff" : "#3a0e26" }}>
                   🎵 Our Soundtrack
                 </Typography>
               </Box>
               <Grid container spacing={3} sx={{ maxWidth: 960, mx: "auto", alignItems: "stretch" }}>
                 {MUSIC_MEMORIES.map((music, i) => (
-                  <Grid item xs={12} sm={4} key={i}>
+                  <Grid size={{ xs: 12, sm: 4 }} key={i}>
                     <Card sx={{ p: 3, borderRadius: 4, textAlign: "center", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", background: "rgba(255,255,255,0.9)", backdropFilter: "blur(10px)", boxShadow: "0 10px 30px rgba(0,0,0,0.1)" }}>
                       <LibraryMusicIcon sx={{ fontSize: 40, color: "#e91e63", mb: 2 }} />
                       <Typography variant="h6" fontWeight="bold" sx={{ fontFamily: "'Outfit', sans-serif", color: "#c2185b", mb: 1 }}>{music.title}</Typography>
@@ -2885,29 +2452,10 @@ export default function App() {
               </Box>
             </Box>
 
-            {/* Video surprises card */}
             {/* Poems & Letters Module */}
-            <Grid item xs={12} md={6}>
-              <Card sx={{ p: 3, borderRadius: 6, background: "rgba(255,255,255,0.95)", border: "1px solid rgba(0,0,0,0.06)", height: "100%" }}>
-                <Typography variant="h6" color="#6a1b9a" fontWeight="bold" gutterBottom sx={{ fontFamily: "'Outfit', sans-serif" }}>
-                  📜 Poems & Letters
-                </Typography>
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                  {POEMS.map((p) => (
-                    <Box key={p.id} sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, p: 1.5, bgcolor: 'rgba(233,30,99,0.03)', borderRadius: 2 }}>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                        <Box component="img" src={p.img} alt={p.title} sx={{ width: 64, height: 64, borderRadius: 2, objectFit: 'cover', border: '2px solid rgba(0,0,0,0.04)' }} />
-                        <Box>
-                          <Typography fontWeight="bold">{p.title}</Typography>
-                          <Typography variant="caption" color="#666">Click to open the letter</Typography>
-                        </Box>
-                      </Box>
-                      <Button variant="contained" onClick={() => openPoem(p)} sx={{ bgcolor: '#ab47bc' }}>Open</Button>
-                    </Box>
-                  ))}
-                </Box>
-              </Card>
-            </Grid>
+            <Box sx={{ mb: 5 }}>
+              <PoemsCollectionCard poems={POEMS} onOpenPoem={openPoem} />
+            </Box>
             <Box sx={{ pb: 4, textAlign: "center" }}>
               <Card sx={{ p: 4, borderRadius: 6, background: "linear-gradient(135deg, rgba(186,104,200,0.1), rgba(255,255,255,0.9))", border: "2px solid rgba(186,104,200,0.3)", maxWidth: 500, mx: "auto" }}>
                 <Typography variant="h6" color="#8e24aa" fontWeight="bold" gutterBottom>
@@ -2933,10 +2481,13 @@ export default function App() {
           <MotionBox key="vault" variants={SECTION_MOTION} initial="hidden" animate="visible" exit="exit" transition={SECTION_TRANSITION} sx={{ mt: 2 }}>
             <Grid container spacing={4} sx={{ mb: 6 }}>
               {/* Vault check card */}
-              <Grid item xs={12} md={6}>
+              <Grid size={{ xs: 12, md: 6 }}>
                 {!vaultUnlocked ? (
                   <Card sx={{ p: 4, borderRadius: 6, background: "linear-gradient(135deg, #2c3e50, #000)", color: "#fff", border: "2px solid rgba(255,255,255,0.1)", textAlign: "center", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", boxShadow: "0 20px 50px rgba(0,0,0,0.3)" }}>
-                    <LockIcon sx={{ fontSize: 60, color: "#ff4081", mb: 2, animation: "pulseHeart 2s infinite" }} />
+                    <Box sx={{ mb: 1.5 }}>
+                      <BrandLogo size={46} variant="dark" showText={false} />
+                    </Box>
+                    <LockIcon sx={{ fontSize: 42, color: "#ff4081", mb: 1.5, animation: "pulseHeart 2s infinite" }} />
                     <Typography variant="h5" fontWeight="bold" mb={2} sx={{ fontFamily: "'Outfit', sans-serif" }}>
                       🔒 Vault of Secrets
                     </Typography>
@@ -2968,28 +2519,28 @@ export default function App() {
                     </Button>
                   </Card>
                 ) : (
-                  <Card sx={{ p: 4, borderRadius: 6, background: "linear-gradient(135deg, #fff0f5, #fff)", border: "2px solid #ff4081", height: "100%", position: "relative" }}>
-                    <IconButton onClick={() => setVaultUnlocked(false)} sx={{ position: "absolute", top: 10, right: 10 }} size="small"><LockIcon sx={{ color: "#ff4081" }} /></IconButton>
-                    <Typography variant="h5" color="#c2185b" fontWeight="bold" align="center" mb={3} sx={{ fontFamily: "'Outfit', sans-serif" }}>
+                  <Card sx={{ p: 4, borderRadius: 6, border: "2px solid #ff4081", height: "100%", position: "relative" }}>
+                    <IconButton onClick={() => { setVaultUnlocked(false); trackEvent("vault_lock"); }} aria-label="Lock vault" sx={{ position: "absolute", top: 10, right: 10 }} size="small"><LockIcon sx={{ color: "#ff4081" }} /></IconButton>
+                    <Typography variant="h5" color="primary" fontWeight="bold" align="center" mb={3} sx={{ fontFamily: "'Outfit', sans-serif" }}>
                       🔑 Welcome, Kuttymaa.
                     </Typography>
                     
                     <Box sx={{ display: "flex", flexDirection: "column", gap: 3, textAlign: "left" }}>
                       <Box>
-                        <Typography variant="subtitle2" fontWeight="bold" color="#ff4081">📖 The Day I Fell</Typography>
-                        <Typography variant="body2" sx={{ color: "#374151", mt: 1, lineHeight: 1.7 }}>
+                        <Typography variant="subtitle2" fontWeight="bold" color="primary">📖 The Day I Fell</Typography>
+                        <Typography variant="body2" sx={{ color: "text.secondary", mt: 1, lineHeight: 1.7 }}>
                           We were talking normally. Nothing dramatic happened. No music. No movie scene. Then suddenly I realized: "This is the person I want to tell everything to." ❤️
                         </Typography>
                       </Box>
                       <Box>
-                        <Typography variant="subtitle2" fontWeight="bold" color="#ff4081">🤝 What I Admire Most</Typography>
-                        <Typography variant="body2" sx={{ color: "#374151", mt: 1, lineHeight: 1.7 }}>
+                        <Typography variant="subtitle2" fontWeight="bold" color="primary">🤝 What I Admire Most</Typography>
+                        <Typography variant="body2" sx={{ color: "text.secondary", mt: 1, lineHeight: 1.7 }}>
                           Your absolute innocence, your pure soul, and the fierce loyalty you carry. You love with all your heart, and that is rare.
                         </Typography>
                       </Box>
                       <Box>
-                        <Typography variant="subtitle2" fontWeight="bold" color="#ff4081">🔒 What Scares Me</Typography>
-                        <Typography variant="body2" sx={{ color: "#374151", mt: 1, lineHeight: 1.7 }}>
+                        <Typography variant="subtitle2" fontWeight="bold" color="primary">🔒 What Scares Me</Typography>
+                        <Typography variant="body2" sx={{ color: "text.secondary", mt: 1, lineHeight: 1.7 }}>
                           Losing the comfort, the laughter, and the safe place we built together. You are my home, and losing home is terrifying.
                         </Typography>
                       </Box>
@@ -2999,9 +2550,9 @@ export default function App() {
               </Grid>
 
               {/* Emergency Kit */}
-              <Grid item xs={12} md={6}>
-                <Card sx={{ p: 4, borderRadius: 6, background: "rgba(255,255,255,0.9)", border: "1.5px solid rgba(255,255,255,0.6)", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center" }}>
-                  <Typography variant="h5" color="#d81b60" fontWeight="bold" align="center" mb={3} sx={{ fontFamily: "'Outfit', sans-serif" }}>
+              <Grid size={{ xs: 12, md: 6 }}>
+                <Card sx={{ p: 4, borderRadius: 6, height: "100%", display: "flex", flexDirection: "column", justifyContent: "center" }}>
+                  <Typography variant="h5" color="primary" fontWeight="bold" align="center" mb={3} sx={{ fontFamily: "'Outfit', sans-serif" }}>
                     📦 Emergency Kuttymaa Kit
                   </Typography>
                   <Grid container spacing={2} sx={{ justifyContent: "center" }}>
@@ -3011,7 +2562,7 @@ export default function App() {
                       { label: "When Missing Me 📞", content: "Instant Call Coupon: Redeemable now! Hit call, and I will pick up no matter what I'm doing." },
                       { label: "When Overthinking 💌", content: "Reassurance: Breathe. Everything is okay. My feelings haven't changed, they grow stronger every single day. I choose you." }
                     ].map((kit, kIdx) => (
-                      <Grid item xs={6} key={kIdx}>
+                      <Grid size={{ xs: 6 }} key={kIdx}>
                         <Button
                           fullWidth variant="contained"
                           onClick={() => {
@@ -3019,10 +2570,10 @@ export default function App() {
                             setReasonsDialogOpen(true);
                           }}
                           sx={{
-                            height: 100, borderRadius: 4, bgcolor: "rgba(255,255,255,0.9)", color: "#c2185b",
-                            fontFamily: "'Outfit', sans-serif", fontWeight: "bold", border: "1.5px solid rgba(255,64,129,0.2)",
+                            height: 100, borderRadius: 4, bgcolor: isDark ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.9)", color: isDark ? "#f48fb1" : "#c2185b",
+                            fontFamily: "'Outfit', sans-serif", fontWeight: "bold", border: "1.5px solid rgba(255,64,129,0.25)",
                             boxShadow: "0 8px 20px rgba(0,0,0,0.06)", flexDirection: "column", textTransform: "none",
-                            "&:hover": { bgcolor: "#fff", transform: "scale(1.04)" }
+                            "&:hover": { transform: "scale(1.04)" }
                           }}
                         >
                           {kit.label}
@@ -3032,16 +2583,21 @@ export default function App() {
                   </Grid>
                 </Card>
               </Grid>
+
+              {/* Handwritten Poems inside Vault */}
+              <Grid size={{ xs: 12 }}>
+                <PoemsCollectionCard poems={POEMS} onOpenPoem={openPoem} />
+              </Grid>
             </Grid>
 
             {/* Love Coupons */}
             <Box sx={{ mb: 6 }}>
-              <Typography variant="h5" color="white" fontWeight="bold" align="center" mb={3} sx={{ fontFamily: "'Outfit', sans-serif" }}>
+              <Typography variant="h5" fontWeight="bold" align="center" mb={3} sx={{ fontFamily: "'Outfit', sans-serif", color: isDark ? "#fff" : "#3a0e26" }}>
                 🎫 Redeemable Love Coupons
               </Typography>
               <Grid container spacing={3} sx={{ justifyContent: "center" }}>
                 {LOVE_COUPONS.map((coupon, cIdx) => (
-                  <Grid item xs={12} sm={6} md={4} key={cIdx}>
+                  <Grid size={{ xs: 12, sm: 6, md: 4 }} key={cIdx}>
                     <Card
                       sx={{
                         p: 3, borderRadius: 4, background: "linear-gradient(135deg, #fff, #ffebee)",
@@ -3295,42 +2851,32 @@ export default function App() {
         {/* Arcade Hub Tab Panel */}
         {activeTab === "arcade" && (
           <MotionBox key="arcade" variants={SECTION_MOTION} initial="hidden" animate="visible" exit="exit" transition={SECTION_TRANSITION} sx={{ mt: 2 }}>
-            <Grid container spacing={4}>
-              <Grid item xs={12} md={6}>
-                <Card sx={{ p: 3, borderRadius: 5, background: "rgba(255,255,255,0.92)", border: "1.5px solid rgba(255,255,255,0.6)", height: "100%" }}>
-                  <CatchHeartsGame />
-                </Card>
-              </Grid>
-
-              <Grid item xs={12} md={6}>
-                <Card sx={{ p: 3, borderRadius: 5, background: "rgba(255,255,255,0.92)", border: "1.5px solid rgba(255,255,255,0.6)", height: "100%" }}>
-                  <MemoryMatchGame />
-                </Card>
-              </Grid>
-
-              <Grid item xs={12} md={6}>
-                <Card sx={{ p: 3, borderRadius: 5, background: "rgba(255,255,255,0.92)", border: "1.5px solid rgba(255,255,255,0.6)", height: "100%" }}>
-                  <RandomPhotosModule count={6} />
-                </Card>
-              </Grid>
-
-              <Grid item xs={12}>
-                <Card sx={{ p: { xs: 3, md: 5 }, borderRadius: 6, background: "rgba(255,255,255,0.95)", border: "1.5px solid rgba(255,64,129,0.15)" }}>
-                  <Typography variant="h5" color="#d81b60" fontWeight="bold" align="center" mb={3} sx={{ fontFamily: "'Outfit', sans-serif" }}>
+            <GamesHub
+              images={IMAGE_LIST}
+              legacyCatchHearts={<CatchHeartsGame />}
+              legacyRandomPhotos={<RandomPhotosModule count={6} />}
+              legacyQuizChallenge={
+                <Card sx={{ p: { xs: 3, md: 5 }, borderRadius: 6, border: "1.5px solid rgba(255,64,129,0.2)" }}>
+                  <Typography variant="h5" color="primary" fontWeight="bold" align="center" mb={3} sx={{ fontFamily: "'Outfit', sans-serif" }}>
                     🎮 Couple Quiz Challenge
                   </Typography>
                   {!quizFinished ? (
-                    <Box sx={{ textAlign: 'center', animation: "fadeInUp 0.5s ease" }}>
-                      <Typography sx={{ color: "#d81b60", fontWeight: "bold", mb: 2 }}>Question {quizStep + 1} of {COUPLE_QUIZ.length}</Typography>
-                      <Typography variant="h6" sx={{ color: "#374151", mb: 4, fontWeight: "bold" }}>{COUPLE_QUIZ[quizStep].q}</Typography>
+                    <Box sx={{ textAlign: "center", animation: "fadeInUp 0.5s ease" }}>
+                      <Typography sx={{ color: "primary.main", fontWeight: "bold", mb: 2 }}>
+                        Question {quizStep + 1} of {COUPLE_QUIZ.length}
+                      </Typography>
+                      <Typography variant="h6" sx={{ mb: 4, fontWeight: "bold" }}>
+                        {COUPLE_QUIZ[quizStep].q}
+                      </Typography>
                       <Grid container spacing={2}>
                         {COUPLE_QUIZ[quizStep].options.map((opt, i) => (
-                          <Grid item xs={12} sm={6} key={i}>
+                          <Grid size={{ xs: 12, sm: 6 }} key={i}>
                             <Button
-                              fullWidth variant="outlined"
+                              fullWidth
+                              variant="outlined"
                               onClick={() => handleQuizAnswer(opt)}
                               disabled={!!quizFeedback}
-                              sx={{ p: 2, borderRadius: 3, borderColor: "rgba(233,30,99,0.3)", color: "#c2185b", textTransform: "none" }}
+                              sx={{ p: 2, borderRadius: 3, textTransform: "none" }}
                             >
                               {opt}
                             </Button>
@@ -3338,22 +2884,36 @@ export default function App() {
                         ))}
                       </Grid>
                       {quizFeedback && (
-                        <Typography sx={{ mt: 3, fontFamily: "'Caveat',cursive", fontSize: "1.5rem", color: "#d81b60" }}>{quizFeedback}</Typography>
+                        <Typography sx={{ mt: 3, fontFamily: "'Caveat',cursive", fontSize: "1.5rem", color: "#d81b60" }}>
+                          {quizFeedback}
+                        </Typography>
                       )}
                     </Box>
                   ) : (
-                    <Box sx={{ textAlign: 'center' }}>
+                    <Box sx={{ textAlign: "center" }}>
                       <EmojiEventsIcon sx={{ fontSize: 60, color: "#ffd54f", mb: 2 }} />
-                      <Typography variant="h4" sx={{ fontFamily: "'Pacifico',cursive", color: "#d81b60", mb: 2 }}>Quiz Complete!</Typography>
-                      <Typography sx={{ fontSize: "1.2rem", color: "#4a4a4a" }}>
+                      <Typography variant="h4" sx={{ fontFamily: "'Pacifico',cursive", color: "#d81b60", mb: 2 }}>
+                        Quiz Complete!
+                      </Typography>
+                      <Typography sx={{ fontSize: "1.2rem", color: "text.secondary" }}>
                         You scored {scaledQuizScore} / 25 ({quizScore} of {COUPLE_QUIZ.length} correct). Regardless of the score, you win my heart every day. ❤️
                       </Typography>
-                      <Button variant="contained" onClick={() => { setQuizStep(0); setQuizScore(0); setQuizFinished(false); }} sx={{ mt: 3, bgcolor: "#ff4081", borderRadius: 20 }}>Retry Quiz</Button>
+                      <Button
+                        variant="contained"
+                        onClick={() => {
+                          setQuizStep(0);
+                          setQuizScore(0);
+                          setQuizFinished(false);
+                        }}
+                        sx={{ mt: 3, bgcolor: "#ff4081", borderRadius: 20 }}
+                      >
+                        Retry Quiz
+                      </Button>
                     </Box>
                   )}
                 </Card>
-              </Grid>
-            </Grid>
+              }
+            />
           </MotionBox>
         )}
 
@@ -3361,10 +2921,10 @@ export default function App() {
         {activeTab === "cosmos" && (
           <MotionBox key="cosmos" variants={SECTION_MOTION} initial="hidden" animate="visible" exit="exit" transition={SECTION_TRANSITION} sx={{ mt: 2 }}>
             <Grid container spacing={4}>
-              <Grid item xs={12} md={6}>
+              <Grid size={{ xs: 12, md: 6 }}>
                 <Card sx={{ p: 3, borderRadius: 5, bgcolor: "#050014", border: "1.5px solid rgba(255,255,255,0.15)", height: "100%", position: "relative" }}>
                   {!foundHearts.includes(5) && (
-                    <IconButton onClick={() => handleFindHeart(5)} sx={{ position: "absolute", bottom: 10, right: 10, color: "rgba(255,255,255,0.2)", "&:hover": { color: "#ff4081" } }}>
+                    <IconButton onClick={() => handleFindHeart(5)} aria-label="Secret heart 5" sx={{ position: "absolute", bottom: 10, right: 10, color: "rgba(255,255,255,0.2)", "&:hover": { color: "#ff4081" } }}>
                       <FavoriteIcon sx={{ fontSize: 16 }} />
                     </IconButton>
                   )}
@@ -3372,7 +2932,7 @@ export default function App() {
                 </Card>
               </Grid>
 
-              <Grid item xs={12} md={6}>
+              <Grid size={{ xs: 12, md: 6 }}>
                 <Card sx={{ p: 3, borderRadius: 5, background: "rgba(255,255,255,0.92)", border: "1.5px solid rgba(255,255,255,0.6)", height: "100%" }}>
                   <LoveMap />
                 </Card>
@@ -3436,7 +2996,7 @@ export default function App() {
                   { title: "Universe 3", desc: "The universe where we spoke, but never became close. Just friends who checked up once a year." },
                   { title: "This Universe ❤️", desc: "The one where you are reading this right now. The one where we talk for hours, annoy each other, and love deeply. The only universe I want.", highlight: true }
                 ].map((uni, uIdx) => (
-                  <Grid item xs={12} sm={6} md={3} key={uIdx}>
+                  <Grid size={{ xs: 12, sm: 6, md: 3 }} key={uIdx}>
                     <Card sx={{ p: 3, borderRadius: 4, height: "100%", bgcolor: uni.highlight ? "#fff" : "rgba(255,255,255,0.8)", border: uni.highlight ? "2.5px solid #ff4081" : "1px solid rgba(255,255,255,0.4)" }}>
                       <Typography variant="subtitle1" fontWeight="bold" color={uni.highlight ? "#ff4081" : "#555"} align="center" mb={2}>{uni.title}</Typography>
                       <Typography variant="body2" sx={{ color: "#4a4a4a", lineHeight: 1.6 }}>{uni.desc}</Typography>
@@ -3480,7 +3040,7 @@ export default function App() {
                   { label: "Her Family 🏡", desc: "A beloved, caring daughter." },
                   { label: "Me ❤️", desc: "My absolute favorite person, my home, my universe." }
                 ].map((people, pIdx) => (
-                  <Grid item xs={6} sm={3} key={pIdx}>
+                  <Grid size={{ xs: 6, sm: 3 }} key={pIdx}>
                     <Card sx={{ p: 2.5, borderRadius: 3, textAlign: "center", bgcolor: "rgba(255,255,255,0.9)", height: "100%", border: "1.5px solid rgba(255,64,129,0.1)" }}>
                       <Typography variant="subtitle2" fontWeight="bold" color="#c2185b" mb={1}>{people.label}</Typography>
                       <Typography variant="body2" color="#4a4a4a">{people.desc}</Typography>
@@ -3595,8 +3155,18 @@ export default function App() {
               <FinalSecretPage />
             </MotionBox>
           )}
-        </AnimatePresence>
 
+          {/* 📊 GA4 Analytics & Verification Panel */}
+          {activeTab === "analytics" && (
+            <MotionBox key="analytics" variants={SECTION_MOTION} initial="hidden" animate="visible" exit="exit" transition={SECTION_TRANSITION} sx={{ mt: 2 }}>
+              <AnalyticsPanel />
+            </MotionBox>
+          )}
+        </AnimatePresence>
+        </Suspense>
+
+        {activeTab === "home" && (
+        <>
         {/* Digital Love Notes Jar Drawer */}
         <Box sx={{ py: 6, position: "relative", zIndex: 1, textAlign: "center" }}>
           <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1, mb: 3 }}>
@@ -3662,15 +3232,15 @@ export default function App() {
         {/* ── Before You / After You ── */}
         <Box sx={{ py: 6, position: "relative", zIndex: 1 }}>
           <Grid container spacing={4} sx={{ maxWidth: 900, mx: "auto", px: 2 }}>
-            <Grid item xs={12} sm={6}>
-              <Card sx={{ height: "100%", p: 4, borderRadius: 6, background: "rgba(255,255,255,0.85)", backdropFilter: "blur(10px)", textAlign: "center", border: "2px solid rgba(255,255,255,0.5)" }}>
+            <Grid size={{ xs: 12, sm: 6 }}>
+              <Card sx={{ height: "100%", p: 4, borderRadius: 6, textAlign: "center" }}>
                 <Typography sx={{ fontFamily: "'Pacifico',cursive", fontSize: "1.8rem", color: "#757575", mb: 2 }}>Before You</Typography>
-                <Typography sx={{ fontFamily: "'Outfit',sans-serif", color: "#616161", lineHeight: 1.8 }}>
+                <Typography sx={{ fontFamily: "'Outfit',sans-serif", color: "text.secondary", lineHeight: 1.8 }}>
                   Life was okay, but it felt like a black and white movie. I was just going through the motions, waiting for something I couldn't even name.
                 </Typography>
               </Card>
             </Grid>
-            <Grid item xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <Card sx={{ height: "100%", p: 4, borderRadius: 6, background: "linear-gradient(135deg, rgba(255,64,129,0.9), rgba(186,104,200,0.9))", color: "white", textAlign: "center", boxShadow: "0 15px 35px rgba(233,30,99,0.3)" }}>
                 <Typography sx={{ fontFamily: "'Pacifico',cursive", fontSize: "1.8rem", color: "#fff", mb: 2 }}>After You</Typography>
                 <Typography sx={{ fontFamily: "'Outfit',sans-serif", color: "rgba(255,255,255,0.9)", lineHeight: 1.8 }}>
@@ -3830,19 +3400,56 @@ export default function App() {
             startIcon={<LockIcon />}
             sx={{
               borderRadius: 50, px: 5, py: 1.8, fontSize: "1.1rem", fontWeight: "bold",
-              borderColor: "rgba(255,255,255,0.4)", color: "rgba(255,255,255,0.85)",
+              borderColor: "rgba(255,255,255,0.4)", color: isDark ? "rgba(255,255,255,0.88)" : "#fff",
               fontFamily: "'Outfit',sans-serif",
               backdropFilter: "blur(10px)",
-              background: "rgba(255,255,255,0.08)",
+              background: "rgba(255,64,129,0.22)",
               animation: "heartbeat 3s infinite",
-              "&:hover": { borderColor: "#ff4081", color: "#fff", background: "rgba(255,64,129,0.15)", transform: "scale(1.05)" },
+              "&:hover": { borderColor: "#ff4081", color: "#fff", background: "rgba(255,64,129,0.35)", transform: "scale(1.05)" },
               transition: "all 0.3s ease",
             }}
           >
             One Last Surprise... 🔒
           </Button>
         </Box>
+        </>
+        )}
       </Container>
+
+      <Footer onNavigate={navigateToTab} />
+
+      {/* ── Revealed Reason / Moment / Emergency Kit Dialog ── */}
+      <Dialog
+        open={reasonsDialogOpen}
+        onClose={() => setReasonsDialogOpen(false)}
+        maxWidth="sm"
+        fullWidth
+        slotProps={{
+          paper: {
+            sx: {
+              borderRadius: 5,
+              p: 1,
+            },
+          },
+        }}
+      >
+        <DialogTitle sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontWeight: "bold", color: "primary.main" }}>
+          <span>💖 A Special Note For Kuttymaa</span>
+          <IconButton onClick={() => setReasonsDialogOpen(false)} aria-label="Close dialog">
+            <CloseIcon />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent>
+          <Typography sx={{ whiteSpace: "pre-line", lineHeight: 1.85, fontSize: "1.05rem" }}>
+            {currentReason}
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button variant="contained" onClick={() => setReasonsDialogOpen(false)} sx={{ borderRadius: 20 }}>
+            Close ❤️
+          </Button>
+        </DialogActions>
+      </Dialog>
 
 
       {/* Surprise Popup Slideshow Dialog */}
@@ -4448,12 +4055,12 @@ export default function App() {
         <Box
           sx={{
             position: "fixed",
-            bottom: 20,
+            bottom: { xs: 84, md: 20 },
             left: 20,
             zIndex: 1000,
-            background: "rgba(255, 255, 255, 0.75)",
+            background: "rgba(255, 255, 255, 0.85)",
             backdropFilter: "blur(12px)",
-            border: "1.5px solid rgba(255, 255, 255, 0.6)",
+            border: "1.5px solid rgba(255, 64, 129, 0.25)",
             borderRadius: 50,
             px: 2.5,
             py: 1.2,
@@ -4569,6 +4176,8 @@ export default function App() {
           }
         `}
       </style>
+      <PwaManager pwa={pwa} />
     </Box>
+    </ThemeProvider>
   );
 }

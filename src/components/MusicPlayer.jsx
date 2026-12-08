@@ -9,6 +9,7 @@ import {
   Chip,
   Tooltip,
   Stack,
+  useTheme,
 } from "@mui/material";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import PauseIcon from "@mui/icons-material/Pause";
@@ -24,6 +25,7 @@ import UploadFileIcon from "@mui/icons-material/UploadFile";
 import DeleteIcon from "@mui/icons-material/Delete";
 import RepeatIcon from "@mui/icons-material/Repeat";
 import QueueMusicIcon from "@mui/icons-material/QueueMusic";
+import { trackEvent } from "../analytics";
 
 const DEFAULT_TRACKS = [
   {
@@ -100,6 +102,8 @@ function formatTime(seconds) {
 }
 
 export default function MusicPlayer({ onBeforePlay }) {
+  const theme = useTheme();
+  const isDark = theme.palette.mode === "dark";
   const [tracks, setTracks] = useState(DEFAULT_TRACKS);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -303,7 +307,10 @@ export default function MusicPlayer({ onBeforePlay }) {
           if (audioRef.current) setDuration(audioRef.current.duration || 0);
         }}
         onEnded={handleAudioEnded}
-        onPlay={() => setIsPlaying(true)}
+        onPlay={() => {
+          setIsPlaying(true);
+          trackEvent("audio_play", { title: currentTrack?.title || "audio" });
+        }}
         onPause={() => setIsPlaying(false)}
       />
 
@@ -324,7 +331,11 @@ export default function MusicPlayer({ onBeforePlay }) {
           mb: 3.5,
           borderRadius: 6,
           background: isDraggingFile
-            ? "linear-gradient(135deg, rgba(255,228,240,0.98) 0%, rgba(243,229,245,0.98) 100%)"
+            ? isDark
+              ? "linear-gradient(135deg, rgba(64,22,58,0.98) 0%, rgba(48,20,56,0.98) 100%)"
+              : "linear-gradient(135deg, rgba(255,228,240,0.98) 0%, rgba(243,229,245,0.98) 100%)"
+            : isDark
+            ? "linear-gradient(135deg, rgba(36,18,44,0.95) 0%, rgba(48,20,46,0.93) 100%)"
             : "linear-gradient(135deg, rgba(255,255,255,0.94) 0%, rgba(255,238,245,0.92) 100%)",
           backdropFilter: "blur(20px)",
           border: isDraggingFile
@@ -646,7 +657,7 @@ export default function MusicPlayer({ onBeforePlay }) {
         sx={{
           p: { xs: 2.5, sm: 3.5 },
           borderRadius: 5,
-          background: "rgba(255,255,255,0.9)",
+          background: isDark ? "rgba(32, 18, 40, 0.92)" : "rgba(255,255,255,0.92)",
           backdropFilter: "blur(16px)",
           border: "2px solid rgba(255, 64, 129, 0.18)",
           boxShadow: "0 14px 35px rgba(0, 0, 0, 0.08)",
@@ -654,13 +665,13 @@ export default function MusicPlayer({ onBeforePlay }) {
       >
         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2, flexWrap: "wrap", gap: 1 }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <QueueMusicIcon sx={{ color: "#d81b60" }} />
-            <Typography variant="h6" sx={{ fontFamily: "'Outfit', sans-serif", fontWeight: 700, color: "#ad1457" }}>
+            <QueueMusicIcon color="primary" />
+            <Typography variant="h6" fontWeight={700} color="primary.main">
               Audio Playlist ({tracks.length})
             </Typography>
           </Box>
-          <Typography variant="caption" sx={{ color: "#6b7280", fontStyle: "italic" }}>
-            Tip: Drag & drop any audio file above or click "Input / Upload Audio"
+          <Typography variant="caption" color="text.secondary" sx={{ fontStyle: "italic" }}>
+            Tip: Drag &amp; drop any audio file above or click &quot;Input / Upload Audio&quot;
           </Typography>
         </Box>
 
@@ -679,11 +690,11 @@ export default function MusicPlayer({ onBeforePlay }) {
                   p: 1.5,
                   borderRadius: 3.5,
                   cursor: "pointer",
-                  bgcolor: active ? "rgba(255, 64, 129, 0.12)" : "rgba(255,255,255,0.75)",
-                  border: active ? "1.5px solid #ff4081" : "1px solid rgba(0,0,0,0.06)",
+                  bgcolor: active ? "rgba(255, 64, 129, 0.14)" : "action.hover",
+                  border: active ? "1.5px solid #ff4081" : "1px solid transparent",
                   transition: "all 0.2s ease",
                   "&:hover": {
-                    bgcolor: active ? "rgba(255, 64, 129, 0.16)" : "rgba(255, 64, 129, 0.06)",
+                    bgcolor: "rgba(255, 64, 129, 0.1)",
                     transform: "translateX(4px)",
                   },
                 }}
@@ -699,18 +710,10 @@ export default function MusicPlayer({ onBeforePlay }) {
                     {active && isPlaying ? <PauseIcon fontSize="small" /> : <PlayArrowIcon fontSize="small" />}
                   </IconButton>
                   <Box sx={{ minWidth: 0 }}>
-                    <Typography
-                      noWrap
-                      sx={{
-                        fontFamily: "'Outfit', sans-serif",
-                        fontWeight: active ? 700 : 600,
-                        color: active ? "#ad1457" : "#2d3748",
-                        fontSize: "0.96rem",
-                      }}
-                    >
+                    <Typography noWrap fontWeight={active ? 700 : 600} fontSize="0.96rem">
                       {track.title}
                     </Typography>
-                    <Typography variant="caption" noWrap sx={{ color: "#6b7280", display: "block" }}>
+                    <Typography variant="caption" color="text.secondary" noWrap sx={{ display: "block" }}>
                       {track.artist}
                     </Typography>
                   </Box>
@@ -720,18 +723,13 @@ export default function MusicPlayer({ onBeforePlay }) {
                   <Chip
                     size="small"
                     label={track.tag}
-                    sx={{
-                      fontWeight: 700,
-                      fontSize: "0.72rem",
-                      bgcolor: track.tag === "Uploaded" || track.tag === "Inputted" ? "#fce4ec" : "rgba(0,0,0,0.05)",
-                      color: track.tag === "Uploaded" || track.tag === "Inputted" ? "#c2185b" : "#555",
-                    }}
+                    color={track.tag === "Uploaded" || track.tag === "Inputted" ? "primary" : "default"}
                   />
                   {track.isCustom && (
                     <IconButton
                       size="small"
                       onClick={(e) => handleRemoveCustomTrack(track.id, idx, e)}
-                      sx={{ color: "#9e9e9e", "&:hover": { color: "#e53935" } }}
+                      sx={{ "&:hover": { color: "error.main" } }}
                     >
                       <DeleteIcon fontSize="small" />
                     </IconButton>

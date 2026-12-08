@@ -2,25 +2,26 @@ import { useState, useEffect, useRef } from "react";
 import { Box, Typography, Container, Card } from "@mui/material";
 import { motion } from "framer-motion";
 
+const CHANGED_NOTES = [
+  { id: 1, text: "You made me look forward to ordinary days." },
+  { id: 2, text: "You made distance feel smaller." },
+  { id: 3, text: "You taught me that trust can feel effortless." },
+  { id: 4, text: "You showed me love isn't just a feeling, it's a choice." },
+  { id: 5, text: "You made my quietest thoughts feel valuable." },
+  { id: 6, text: "You changed how I see myself." },
+  { id: 7, text: "You taught me that being vulnerable isn't weakness." },
+  { id: 8, text: "You made me believe in second chances." },
+];
+
 export default function ThingsYouChanged() {
   const [visibleCards, setVisibleCards] = useState({});
   const cardRefs = useRef({});
-
-  const notes = [
-    { id: 1, text: "You made me look forward to ordinary days." },
-    { id: 2, text: "You made distance feel smaller." },
-    { id: 3, text: "You taught me that trust can feel effortless." },
-    { id: 4, text: "You showed me love isn't just a feeling, it's a choice." },
-    { id: 5, text: "You made my quietest thoughts feel valuable." },
-    { id: 6, text: "You changed how I see myself." },
-    { id: 7, text: "You taught me that being vulnerable isn't weakness." },
-    { id: 8, text: "You made me believe in second chances." },
-  ];
+  const notes = CHANGED_NOTES;
 
   useEffect(() => {
     const observers = {};
     
-    notes.forEach((note) => {
+    CHANGED_NOTES.forEach((note) => {
       const observer = new IntersectionObserver(
         ([entry]) => {
           if (entry.isIntersecting) {

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#d81b60" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Offline — Kuttymaa ❤️</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        background: linear-gradient(135deg, #fff0f6 0%, #f3e8ff 100%);
+        color: #2d1626;
+        padding: 24px;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: linear-gradient(135deg, #160c1a 0%, #24102b 100%);
+          color: #fce7f3;
+        }
+        .card {
+          background: rgba(34, 18, 42, 0.92) !important;
+          border-color: rgba(255, 64, 129, 0.35) !important;
+        }
+        p { color: #e2c7d8 !important; }
+      }
+      .card {
+        max-width: 440px;
+        width: 100%;
+        text-align: center;
+        background: rgba(255, 255, 255, 0.94);
+        border: 2px solid rgba(255, 64, 129, 0.25);
+        border-radius: 28px;
+        padding: 36px 28px;
+        box-shadow: 0 24px 60px rgba(216, 27, 96, 0.16);
+      }
+      .logo {
+        width: 72px;
+        height: 72px;
+        margin: 0 auto 16px;
+        display: block;
+      }
+      h1 {
+        margin: 0 0 10px;
+        font-size: 1.7rem;
+        color: #d81b60;
+      }
+      p {
+        margin: 0 0 24px;
+        line-height: 1.65;
+        color: #523b4a;
+      }
+      button {
+        border: none;
+        border-radius: 999px;
+        padding: 12px 28px;
+        font-size: 0.98rem;
+        font-weight: 700;
+        color: #fff;
+        background: linear-gradient(45deg, #ff4081, #9c27b0);
+        cursor: pointer;
+        box-shadow: 0 10px 24px rgba(255, 64, 129, 0.3);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <img class="logo" src="/favicon.svg" alt="Kuttymaa K Logo" />
+      <h1>You're Currently Offline</h1>
+      <p>
+        No internet connection right now — any cached pages and notes are still safe,
+        and everything will reconnect automatically as soon as you're back online.
+      </p>
+      <button type="button" onclick="window.location.reload()">Try Reconnecting</button>
+    </main>
+  </body>
+</html>

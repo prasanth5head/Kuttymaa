@@ -3,12 +3,16 @@ import {
   Box,
   Typography,
   Card,
+  Grid,
   IconButton,
   Button,
   Slider,
   Chip,
   Tooltip,
   Stack,
+  TextField,
+  InputAdornment,
+  useTheme,
 } from "@mui/material";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import PauseIcon from "@mui/icons-material/Pause";
@@ -26,6 +30,11 @@ import VideocamIcon from "@mui/icons-material/Videocam";
 import VideoLibraryIcon from "@mui/icons-material/VideoLibrary";
 import UploadFileIcon from "@mui/icons-material/UploadFile";
 import DeleteIcon from "@mui/icons-material/Delete";
+import SearchIcon from "@mui/icons-material/Search";
+import ClearIcon from "@mui/icons-material/Clear";
+import ViewListIcon from "@mui/icons-material/ViewList";
+import GridViewIcon from "@mui/icons-material/GridView";
+import { trackEvent } from "../analytics";
 
 const MIDDLE_VIDEO_FILES = [
   "The Old Kuttymaa Story.mp4",
@@ -106,6 +115,8 @@ function formatTime(seconds) {
 }
 
 export default function VideoPlayer({ onBeforePlay }) {
+  const theme = useTheme();
+  const isDark = theme.palette.mode === "dark";
   const [videos, setVideos] = useState(DEFAULT_VIDEOS);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -118,6 +129,8 @@ export default function VideoPlayer({ onBeforePlay }) {
   const [isLoopOne, setIsLoopOne] = useState(false);
   const [playbackRate, setPlaybackRate] = useState(1);
   const [statusNote, setStatusNote] = useState("");
+  const [viewMode, setViewMode] = useState("grid");
+  const [searchQuery, setSearchQuery] = useState("");
 
   const videoRef = useRef(null);
   const playerContainerRef = useRef(null);
@@ -373,7 +386,9 @@ export default function VideoPlayer({ onBeforePlay }) {
           p: { xs: 2.5, sm: 4 },
           mb: 3.5,
           borderRadius: 6,
-          background: "linear-gradient(135deg, rgba(255,255,255,0.94) 0%, rgba(255,238,245,0.92) 100%)",
+          background: isDark
+            ? "linear-gradient(135deg, rgba(36,18,44,0.95) 0%, rgba(48,20,46,0.93) 100%)"
+            : "linear-gradient(135deg, rgba(255,255,255,0.94) 0%, rgba(255,238,245,0.92) 100%)",
           backdropFilter: "blur(20px)",
           border: "2px solid rgba(255, 64, 129, 0.25)",
           boxShadow: "0 20px 50px rgba(255, 64, 129, 0.16)",
@@ -460,8 +475,15 @@ export default function VideoPlayer({ onBeforePlay }) {
               if (videoRef.current) setDuration(videoRef.current.duration || 0);
             }}
             onEnded={handleVideoEnded}
-            onPlay={() => setIsPlaying(true)}
+            onPlay={() => {
+              setIsPlaying(true);
+              trackEvent("video_play", { title: currentVideo?.title || "video" });
+            }}
             onPause={() => setIsPlaying(false)}
+            onError={() => {
+              setIsPlaying(false);
+              setStatusNote("Unable to load this video file. Try another clip or check connection.");
+            }}
             style={{
               width: "100%",
               maxHeight: "540px",
@@ -762,107 +784,219 @@ export default function VideoPlayer({ onBeforePlay }) {
         sx={{
           p: { xs: 2.5, sm: 3.5 },
           borderRadius: 5,
-          background: "rgba(255,255,255,0.9)",
+          background: isDark ? "rgba(32, 18, 40, 0.92)" : "rgba(255,255,255,0.92)",
           backdropFilter: "blur(16px)",
           border: "2px solid rgba(255, 64, 129, 0.18)",
           boxShadow: "0 14px 35px rgba(0, 0, 0, 0.08)",
         }}
       >
-        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2, flexWrap: "wrap", gap: 1 }}>
+        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2, flexWrap: "wrap", gap: 1.5 }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <VideoLibraryIcon sx={{ color: "#d81b60" }} />
-            <Typography variant="h6" sx={{ fontFamily: "'Outfit', sans-serif", fontWeight: 700, color: "#ad1457" }}>
+            <VideoLibraryIcon color="primary" />
+            <Typography variant="h6" fontWeight={700} color="primary.main">
               Video Playlist ({videos.length})
             </Typography>
           </Box>
-          <Typography variant="caption" sx={{ color: "#6b7280", fontStyle: "italic" }}>
-            Starts with Kuttymaa — The First One • Ends with Mine Dance
-          </Typography>
+
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
+            <TextField
+              size="small"
+              placeholder="Filter videos..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon fontSize="small" color="primary" />
+                  </InputAdornment>
+                ),
+                endAdornment: searchQuery ? (
+                  <InputAdornment position="end">
+                    <IconButton size="small" onClick={() => setSearchQuery("")} aria-label="Clear video search">
+                      <ClearIcon fontSize="small" />
+                    </IconButton>
+                  </InputAdornment>
+                ) : null,
+              }}
+              sx={{ width: { xs: "100%", sm: 220 } }}
+            />
+            <Tooltip title="Thumbnail Grid View">
+              <IconButton
+                size="small"
+                color={viewMode === "grid" ? "primary" : "default"}
+                onClick={() => setViewMode("grid")}
+                aria-label="Grid view"
+              >
+                <GridViewIcon />
+              </IconButton>
+            </Tooltip>
+            <Tooltip title="Compact List View">
+              <IconButton
+                size="small"
+                color={viewMode === "list" ? "primary" : "default"}
+                onClick={() => setViewMode("list")}
+                aria-label="List view"
+              >
+                <ViewListIcon />
+              </IconButton>
+            </Tooltip>
+          </Box>
         </Box>
 
-        <Stack spacing={1.2} sx={{ maxHeight: 460, overflowY: "auto", pr: 0.5 }}>
-          {videos.map((vid, idx) => {
-            const active = idx === currentIndex;
-            return (
-              <Box
-                key={vid.id}
-                onClick={() => handleSelectVideo(idx)}
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 1.5,
-                  p: 1.5,
-                  borderRadius: 3.5,
-                  cursor: "pointer",
-                  bgcolor: active ? "rgba(255, 64, 129, 0.12)" : "rgba(255,255,255,0.75)",
-                  border: active ? "1.5px solid #ff4081" : "1px solid rgba(0,0,0,0.06)",
-                  transition: "all 0.2s ease",
-                  "&:hover": {
-                    bgcolor: active ? "rgba(255, 64, 129, 0.16)" : "rgba(255, 64, 129, 0.06)",
-                    transform: "translateX(4px)",
-                  },
-                }}
-              >
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0 }}>
-                  <IconButton
-                    size="small"
-                    sx={{
-                      bgcolor: active ? "#ff4081" : "rgba(255, 64, 129, 0.12)",
-                      color: active ? "#fff" : "#d81b60",
-                    }}
-                  >
-                    {active && isPlaying ? <PauseIcon fontSize="small" /> : <PlayArrowIcon fontSize="small" />}
-                  </IconButton>
-                  <Box sx={{ minWidth: 0 }}>
-                    <Typography
-                      noWrap
+        {viewMode === "grid" ? (
+          <Grid container spacing={2} sx={{ maxHeight: 540, overflowY: "auto", pr: 0.5 }}>
+            {videos
+              .map((vid, idx) => ({ vid, idx }))
+              .filter(({ vid }) => {
+                if (!searchQuery.trim()) return true;
+                const q = searchQuery.toLowerCase();
+                return vid.title.toLowerCase().includes(q) || vid.subtitle.toLowerCase().includes(q);
+              })
+              .map(({ vid, idx }) => {
+                const active = idx === currentIndex;
+                return (
+                  <Grid size={{ xs: 12, sm: 6, md: 4 }} key={vid.id}>
+                    <Card
+                      onClick={() => handleSelectVideo(idx)}
                       sx={{
-                        fontFamily: "'Outfit', sans-serif",
-                        fontWeight: active ? 700 : 600,
-                        color: active ? "#ad1457" : "#2d3748",
-                        fontSize: "0.95rem",
+                        borderRadius: 3.5,
+                        overflow: "hidden",
+                        cursor: "pointer",
+                        border: active ? "2px solid #ff4081" : "1px solid",
+                        borderColor: active ? "#ff4081" : "divider",
+                        transition: "transform 0.2s ease",
+                        "&:hover": { transform: "translateY(-3px)" },
                       }}
                     >
-                      #{idx + 1} · {vid.title}
-                    </Typography>
-                    <Typography variant="caption" noWrap sx={{ color: "#6b7280", display: "block" }}>
-                      {vid.subtitle}
-                    </Typography>
-                  </Box>
-                </Box>
-
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexShrink: 0 }}>
-                  <Chip
-                    size="small"
-                    label={vid.tag}
+                      <Box sx={{ position: "relative", height: 150, bgcolor: "#111" }}>
+                        <Box
+                          component="video"
+                          src={vid.src}
+                          muted
+                          preload="metadata"
+                          sx={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                        />
+                        <Box
+                          sx={{
+                            position: "absolute",
+                            inset: 0,
+                            bgcolor: active ? "rgba(255,64,129,0.22)" : "rgba(0,0,0,0.25)",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                          }}
+                        >
+                          <IconButton size="small" sx={{ bgcolor: "rgba(255,64,129,0.9)", color: "#fff" }}>
+                            {active && isPlaying ? <PauseIcon /> : <PlayArrowIcon />}
+                          </IconButton>
+                        </Box>
+                        <Chip
+                          size="small"
+                          label={`#${idx + 1} · ${vid.tag}`}
+                          sx={{
+                            position: "absolute",
+                            top: 8,
+                            left: 8,
+                            bgcolor: "rgba(0,0,0,0.7)",
+                            color: "#fff",
+                            fontWeight: 700,
+                            fontSize: "0.7rem",
+                          }}
+                        />
+                      </Box>
+                      <Box sx={{ p: 1.5, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1 }}>
+                        <Box sx={{ minWidth: 0 }}>
+                          <Typography variant="body2" fontWeight={700} noWrap>
+                            {vid.title}
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary" noWrap sx={{ display: "block" }}>
+                            {vid.subtitle}
+                          </Typography>
+                        </Box>
+                        {vid.isCustom && (
+                          <IconButton
+                            size="small"
+                            onClick={(e) => handleRemoveCustomVideo(vid.id, idx, e)}
+                            sx={{ "&:hover": { color: "error.main" } }}
+                          >
+                            <DeleteIcon fontSize="small" />
+                          </IconButton>
+                        )}
+                      </Box>
+                    </Card>
+                  </Grid>
+                );
+              })}
+          </Grid>
+        ) : (
+          <Stack spacing={1.2} sx={{ maxHeight: 460, overflowY: "auto", pr: 0.5 }}>
+            {videos
+              .map((vid, idx) => ({ vid, idx }))
+              .filter(({ vid }) => {
+                if (!searchQuery.trim()) return true;
+                const q = searchQuery.toLowerCase();
+                return vid.title.toLowerCase().includes(q) || vid.subtitle.toLowerCase().includes(q);
+              })
+              .map(({ vid, idx }) => {
+                const active = idx === currentIndex;
+                return (
+                  <Box
+                    key={vid.id}
+                    onClick={() => handleSelectVideo(idx)}
                     sx={{
-                      fontWeight: 700,
-                      fontSize: "0.72rem",
-                      bgcolor:
-                        vid.tag === "First" || vid.tag === "Last" || vid.tag === "Added"
-                          ? "#fce4ec"
-                          : "rgba(0,0,0,0.05)",
-                      color:
-                        vid.tag === "First" || vid.tag === "Last" || vid.tag === "Added"
-                          ? "#c2185b"
-                          : "#555",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 1.5,
+                      p: 1.5,
+                      borderRadius: 3.5,
+                      cursor: "pointer",
+                      bgcolor: active ? "rgba(255, 64, 129, 0.14)" : "action.hover",
+                      border: active ? "1.5px solid #ff4081" : "1px solid transparent",
+                      transition: "all 0.2s ease",
+                      "&:hover": {
+                        bgcolor: "rgba(255, 64, 129, 0.1)",
+                        transform: "translateX(4px)",
+                      },
                     }}
-                  />
-                  {vid.isCustom && (
-                    <IconButton
-                      size="small"
-                      onClick={(e) => handleRemoveCustomVideo(vid.id, idx, e)}
-                      sx={{ color: "#9e9e9e", "&:hover": { color: "#e53935" } }}
-                    >
-                      <DeleteIcon fontSize="small" />
-                    </IconButton>
-                  )}
-                </Box>
-              </Box>
-            );
-          })}
-        </Stack>
+                  >
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0 }}>
+                      <IconButton
+                        size="small"
+                        sx={{
+                          bgcolor: active ? "#ff4081" : "rgba(255, 64, 129, 0.12)",
+                          color: active ? "#fff" : "#d81b60",
+                        }}
+                      >
+                        {active && isPlaying ? <PauseIcon fontSize="small" /> : <PlayArrowIcon fontSize="small" />}
+                      </IconButton>
+                      <Box sx={{ minWidth: 0 }}>
+                        <Typography noWrap fontWeight={active ? 700 : 600} fontSize="0.95rem">
+                          #{idx + 1} · {vid.title}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary" noWrap sx={{ display: "block" }}>
+                          {vid.subtitle}
+                        </Typography>
+                      </Box>
+                    </Box>
+
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexShrink: 0 }}>
+                      <Chip size="small" label={vid.tag} color={active ? "primary" : "default"} />
+                      {vid.isCustom && (
+                        <IconButton
+                          size="small"
+                          onClick={(e) => handleRemoveCustomVideo(vid.id, idx, e)}
+                          sx={{ "&:hover": { color: "error.main" } }}
+                        >
+                          <DeleteIcon fontSize="small" />
+                        </IconButton>
+                      )}
+                    </Box>
+                  </Box>
+                );
+              })}
+          </Stack>
+        )}
       </Card>
     </Box>
   );

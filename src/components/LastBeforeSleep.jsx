@@ -2,10 +2,22 @@ import { useState, useEffect } from "react";
 import { Box, Typography, Container } from "@mui/material";
 import { motion } from "framer-motion";
 
+const SLEEP_STARS = Array.from({ length: 60 }).map((_, i) => ({
+  id: i,
+  x: ((i * 13 + 9) % 96) + 2,
+  y: ((i * 23 + 5) % 94) + 3,
+  size: 1 + (i % 3) * 0.7,
+  duration: 3 + (i % 4),
+  delay: (i % 6) * 0.5,
+}));
+
 export default function LastBeforeSleep() {
-  const [isNightTime, setIsNightTime] = useState(false);
+  const [isNightTime, setIsNightTime] = useState(() => {
+    const hour = new Date().getHours();
+    return hour >= 22 || hour < 5;
+  });
   const [displayedText, setDisplayedText] = useState("");
-  const [stars, setStars] = useState([]);
+  const stars = SLEEP_STARS;
   const [shootingStars, setShootingStars] = useState([]);
 
   const nightMessage =
@@ -17,22 +29,8 @@ export default function LastBeforeSleep() {
       const hour = new Date().getHours();
       setIsNightTime(hour >= 22 || hour < 5); // 10 PM to 5 AM
     };
-    checkTime();
     const timer = setInterval(checkTime, 60000); // Check every minute
     return () => clearInterval(timer);
-  }, []);
-
-  // Generate stars
-  useEffect(() => {
-    const newStars = Array.from({ length: 60 }).map((_, i) => ({
-      id: i,
-      x: Math.random() * 100,
-      y: Math.random() * 100,
-      size: 1 + Math.random() * 2,
-      duration: 3 + Math.random() * 4,
-      delay: Math.random() * 3,
-    }));
-    setStars(newStars);
   }, []);
 
   // Typewriter effect

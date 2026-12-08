@@ -13,6 +13,7 @@ import {
   Snackbar,
   Alert,
   Tooltip,
+  useTheme,
 } from "@mui/material";
 import CakeIcon from "@mui/icons-material/Cake";
 import CelebrationIcon from "@mui/icons-material/Celebration";
@@ -24,6 +25,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import ZoomInIcon from "@mui/icons-material/ZoomIn";
 import FavoriteIcon from "@mui/icons-material/Favorite";
 import { motion, AnimatePresence } from "framer-motion";
+import { trackEvent } from "../analytics";
 
 const BIRTHDAY_PHOTOS = [
   {
@@ -72,7 +74,7 @@ function FullscreenCelebration({ active, origin, celebrationKey, onComplete }) {
   useEffect(() => {
     if (!active) return;
 
-    setShowHeadline(true);
+    const showHeadlineTimer = setTimeout(() => setShowHeadline(true), 16);
     const hideHeadlineTimer = setTimeout(() => setShowHeadline(false), 3200);
     const finishTimer = setTimeout(() => {
       onComplete?.();
@@ -81,6 +83,7 @@ function FullscreenCelebration({ active, origin, celebrationKey, onComplete }) {
     const canvas = canvasRef.current;
     if (!canvas) {
       return () => {
+        clearTimeout(showHeadlineTimer);
         clearTimeout(hideHeadlineTimer);
         clearTimeout(finishTimer);
       };
@@ -212,6 +215,7 @@ function FullscreenCelebration({ active, origin, celebrationKey, onComplete }) {
 
     return () => {
       cancelAnimationFrame(rafId);
+      clearTimeout(showHeadlineTimer);
       clearTimeout(hideHeadlineTimer);
       clearTimeout(finishTimer);
       burstTimers.forEach(clearTimeout);
@@ -351,6 +355,8 @@ function FullscreenCelebration({ active, origin, celebrationKey, onComplete }) {
 }
 
 export default function BirthdayModule({ onBeforePlay }) {
+  const theme = useTheme();
+  const isDark = theme.palette.mode === "dark";
   const [selectedPhoto, setSelectedPhoto] = useState(null);
   const [toastMessage, setToastMessage] = useState("");
   const [hasCelebratedFirstTouch, setHasCelebratedFirstTouch] = useState(false);
@@ -413,7 +419,9 @@ export default function BirthdayModule({ onBeforePlay }) {
           p: { xs: 3, md: 4.5 },
           mb: 4,
           borderRadius: 6,
-          background: "linear-gradient(135deg, rgba(255,255,255,0.94) 0%, rgba(255,235,244,0.92) 100%)",
+          background: isDark
+            ? "linear-gradient(135deg, rgba(36,18,44,0.95) 0%, rgba(48,20,46,0.93) 100%)"
+            : "linear-gradient(135deg, rgba(255,255,255,0.94) 0%, rgba(255,235,244,0.92) 100%)",
           backdropFilter: "blur(20px)",
           border: "2px solid rgba(255, 64, 129, 0.25)",
           boxShadow: "0 20px 45px rgba(255, 64, 129, 0.14)",
@@ -512,7 +520,7 @@ export default function BirthdayModule({ onBeforePlay }) {
           p: { xs: 2.5, sm: 4 },
           mb: 4,
           borderRadius: 5,
-          background: "rgba(255,255,255,0.93)",
+          background: isDark ? "rgba(32,18,40,0.92)" : "rgba(255,255,255,0.93)",
           backdropFilter: "blur(16px)",
           border: "2px solid rgba(255, 64, 129, 0.22)",
           boxShadow: "0 14px 36px rgba(0,0,0,0.08)",
@@ -521,7 +529,7 @@ export default function BirthdayModule({ onBeforePlay }) {
         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 1, mb: 2.5 }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
             <PlayCircleIcon sx={{ color: "#d81b60", fontSize: 28 }} />
-            <Typography variant="h5" sx={{ fontFamily: "'Outfit', sans-serif", fontWeight: 700, color: "#ad1457" }}>
+            <Typography variant="h5" fontWeight={700} color="primary.main">
               Kuttymaa Birthday Video 🎬
             </Typography>
           </Box>
@@ -548,7 +556,10 @@ export default function BirthdayModule({ onBeforePlay }) {
             controls
             playsInline
             preload="metadata"
-            onPlay={() => onBeforePlay?.()}
+            onPlay={() => {
+              onBeforePlay?.();
+              trackEvent("video_play", { title: "Kuttymaa Birthday Video" });
+            }}
             style={{
               width: "100%",
               maxHeight: "560px",
@@ -565,7 +576,7 @@ export default function BirthdayModule({ onBeforePlay }) {
           p: { xs: 2.5, sm: 4 },
           mb: 4,
           borderRadius: 5,
-          background: "rgba(255,255,255,0.93)",
+          background: isDark ? "rgba(32,18,40,0.92)" : "rgba(255,255,255,0.93)",
           backdropFilter: "blur(16px)",
           border: "2px solid rgba(255, 64, 129, 0.22)",
           boxShadow: "0 14px 36px rgba(0,0,0,0.08)",
@@ -573,14 +584,14 @@ export default function BirthdayModule({ onBeforePlay }) {
       >
         <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 3 }}>
           <PhotoLibraryIcon sx={{ color: "#d81b60", fontSize: 26 }} />
-          <Typography variant="h5" sx={{ fontFamily: "'Outfit', sans-serif", fontWeight: 700, color: "#ad1457" }}>
+          <Typography variant="h5" fontWeight={700} color="primary.main">
             Handwritten Birthday Poems ✍️💌
           </Typography>
         </Box>
 
         <Grid container spacing={3}>
           {BIRTHDAY_PHOTOS.map((photo, idx) => (
-            <Grid item xs={12} md={6} key={idx}>
+            <Grid size={{ xs: 12, md: 6 }} key={idx}>
               <Card
                 onClick={() => setSelectedPhoto(photo)}
                 sx={{
@@ -645,7 +656,9 @@ export default function BirthdayModule({ onBeforePlay }) {
         sx={{
           p: { xs: 2.5, sm: 4 },
           borderRadius: 5,
-          background: "linear-gradient(135deg, rgba(250, 245, 255, 0.96) 0%, rgba(255, 242, 248, 0.95) 100%)",
+          background: isDark
+            ? "linear-gradient(135deg, rgba(36,18,48,0.96) 0%, rgba(48,20,46,0.95) 100%)"
+            : "linear-gradient(135deg, rgba(250, 245, 255, 0.96) 0%, rgba(255, 242, 248, 0.95) 100%)",
           backdropFilter: "blur(16px)",
           border: "2px solid rgba(156, 39, 176, 0.25)",
           boxShadow: "0 14px 36px rgba(0,0,0,0.08)",
@@ -672,7 +685,7 @@ export default function BirthdayModule({ onBeforePlay }) {
               label="Birthday Morning Dream 🌙"
               size="small"
               variant="outlined"
-              sx={{ borderColor: "#9c27b0", color: "#7b1fa2", fontWeight: 700 }}
+              sx={{ borderColor: "#9c27b0", color: isDark ? "#e1bee7" : "#7b1fa2", fontWeight: 700 }}
             />
           </Box>
 
@@ -680,7 +693,7 @@ export default function BirthdayModule({ onBeforePlay }) {
             size="small"
             startIcon={<ContentCopyIcon />}
             onClick={handleCopyNote}
-            sx={{ color: "#d81b60", fontWeight: 700, textTransform: "none" }}
+            sx={{ color: isDark ? "#ff80ab" : "#d81b60", fontWeight: 700, textTransform: "none" }}
           >
             Copy Note
           </Button>
@@ -689,9 +702,8 @@ export default function BirthdayModule({ onBeforePlay }) {
         <Typography
           variant="h5"
           sx={{
-            fontFamily: "'Outfit', sans-serif",
             fontWeight: 700,
-            color: "#ad1457",
+            color: isDark ? "#ff80ab" : "#ad1457",
             mb: 2,
             fontSize: { xs: "1.18rem", sm: "1.35rem" },
           }}
@@ -703,12 +715,10 @@ export default function BirthdayModule({ onBeforePlay }) {
           sx={{
             p: { xs: 2, sm: 3 },
             borderRadius: 4,
-            bgcolor: "rgba(255,255,255,0.85)",
+            bgcolor: isDark ? "rgba(18, 10, 24, 0.72)" : "rgba(255,255,255,0.85)",
             border: "1px solid rgba(255, 64, 129, 0.15)",
-            fontFamily: "'Outfit', sans-serif",
             fontSize: { xs: "0.98rem", sm: "1.06rem" },
             lineHeight: 1.9,
-            color: "#2d3748",
             whiteSpace: "pre-wrap",
             wordBreak: "break-word",
           }}
@@ -716,10 +726,10 @@ export default function BirthdayModule({ onBeforePlay }) {
           {BIRTHDAY_NOTE.content}
         </Box>
 
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1, mt: 2, color: "#c2185b" }}>
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1, mt: 2, color: isDark ? "#f48fb1" : "#c2185b" }}>
           <FavoriteIcon fontSize="small" />
           <Typography variant="caption" sx={{ fontWeight: 700, fontStyle: "italic" }}>
-            Feeling: Heavenly Presence & Birthday Gift
+            Feeling: Heavenly Presence &amp; Birthday Gift
           </Typography>
         </Box>
       </Card>

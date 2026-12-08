@@ -4,6 +4,43 @@ import { motion, AnimatePresence } from "framer-motion";
 import VolumeUpIcon from "@mui/icons-material/VolumeUp";
 import VolumeOffIcon from "@mui/icons-material/VolumeOff";
 
+const FINAL_CONFETTI_PARTICLES = Array.from({ length: 50 }).map((_, i) => ({
+  id: i,
+  left: ((i * 17 + 3) % 96) + 2,
+  delay: (i % 5) * 0.06,
+  duration: 2.5 + (i % 4) * 0.38,
+  color: ["#ff4081", "#ff80ab", "#ffd54f", "#81c784", "#4fc3f7"][i % 5],
+}));
+
+function SecretConfetti() {
+  return (
+    <Box sx={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 9999 }}>
+      {FINAL_CONFETTI_PARTICLES.map((p) => (
+        <motion.div
+          key={p.id}
+          initial={{ y: 0, x: 0, opacity: 1 }}
+          animate={{ y: "100vh", x: Math.sin(p.id) * 100, opacity: 0 }}
+          transition={{
+            duration: p.duration,
+            delay: p.delay,
+            ease: "easeIn",
+          }}
+          style={{
+            position: "absolute",
+            left: `${p.left}%`,
+            top: 0,
+            width: 10,
+            height: 10,
+            borderRadius: "50%",
+            background: p.color,
+            boxShadow: `0 0 10px ${p.color}`,
+          }}
+        />
+      ))}
+    </Box>
+  );
+}
+
 export default function FinalSecretPage() {
   const [isActive, setIsActive] = useState(false);
   const [stage, setStage] = useState(0);
@@ -40,69 +77,34 @@ export default function FinalSecretPage() {
   // Trigger confetti at the end
   useEffect(() => {
     if (stage === textStages.length && !showConfetti) {
-      setShowConfetti(true);
-      // Play celebratory sound
-      try {
-        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-        const notes = [523, 659, 784, 987]; // C, E, G, B (major chord)
-        notes.forEach((freq, i) => {
-          const osc = audioContext.createOscillator();
-          const gain = audioContext.createGain();
-          osc.connect(gain);
-          gain.connect(audioContext.destination);
+      const confettiTimer = setTimeout(() => {
+        setShowConfetti(true);
+        // Play celebratory sound
+        try {
+          const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+          const notes = [523, 659, 784, 987]; // C, E, G, B (major chord)
+          notes.forEach((freq, i) => {
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
 
-          const startTime = audioContext.currentTime + i * 0.15;
-          osc.frequency.setValueAtTime(freq, startTime);
-          gain.gain.setValueAtTime(0, startTime);
-          gain.gain.linearRampToValueAtTime(0.2, startTime + 0.05);
-          gain.gain.exponentialRampToValueAtTime(0.01, startTime + 0.4);
+            const startTime = audioContext.currentTime + i * 0.15;
+            osc.frequency.setValueAtTime(freq, startTime);
+            gain.gain.setValueAtTime(0, startTime);
+            gain.gain.linearRampToValueAtTime(0.2, startTime + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.01, startTime + 0.4);
 
-          osc.start(startTime);
-          osc.stop(startTime + 0.4);
-        });
-      } catch (e) {
-        console.log("Audio not available");
-      }
+            osc.start(startTime);
+            osc.stop(startTime + 0.4);
+          });
+        } catch {
+          // Web Audio unavailable
+        }
+      }, 16);
+      return () => clearTimeout(confettiTimer);
     }
   }, [stage, textStages.length, showConfetti]);
-
-  // Confetti particles
-  const Confetti = () => {
-    const particles = Array.from({ length: 50 }).map((_, i) => ({
-      id: i,
-      left: Math.random() * 100,
-      delay: Math.random() * 0.3,
-      duration: 2.5 + Math.random() * 1.5,
-      color: ["#ff4081", "#ff80ab", "#ffd54f", "#81c784", "#4fc3f7"][i % 5],
-    }));
-
-    return (
-      <Box sx={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 9999 }}>
-        {particles.map((p) => (
-          <motion.div
-            key={p.id}
-            initial={{ y: 0, x: 0, opacity: 1 }}
-            animate={{ y: "100vh", x: Math.sin(p.id) * 100, opacity: 0 }}
-            transition={{
-              duration: p.duration,
-              delay: p.delay,
-              ease: "easeIn",
-            }}
-            style={{
-              position: "absolute",
-              left: `${p.left}%`,
-              top: 0,
-              width: 10,
-              height: 10,
-              borderRadius: "50%",
-              background: p.color,
-              boxShadow: `0 0 10px ${p.color}`,
-            }}
-          />
-        ))}
-      </Box>
-    );
-  };
 
   if (!isActive) {
     return (
@@ -192,7 +194,7 @@ export default function FinalSecretPage() {
   return (
     <>
       <AnimatePresence>
-        {showConfetti && <Confetti />}
+        {showConfetti && <SecretConfetti />}
       </AnimatePresence>
 
       {/* Dark overlay during reveal */}

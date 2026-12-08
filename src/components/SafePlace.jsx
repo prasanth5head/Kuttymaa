@@ -2,34 +2,32 @@ import { useState, useEffect } from "react";
 import { Box, Typography, Container } from "@mui/material";
 import { motion } from "framer-motion";
 
+const SAFE_MESSAGES = [
+  "When the world becomes too much...",
+  "You don't have to be strong here.",
+  "You don't have to pretend here.",
+  "You can simply be yourself.",
+];
+
+const INITIAL_PARTICLES = Array.from({ length: 15 }).map((_, i) => ({
+  id: i,
+  left: ((i * 19 + 7) % 92) + 4,
+  top: ((i * 29 + 11) % 88) + 6,
+  delay: (i % 5) * 0.4,
+  duration: 6 + (i % 4),
+  size: 4 + (i % 5) * 1.6,
+  opacity: 0.25 + (i % 5) * 0.1,
+}));
+
 export default function SafePlace() {
   const [messageIndex, setMessageIndex] = useState(0);
-  const [particles, setParticles] = useState([]);
-
-  const messages = [
-    "When the world becomes too much...",
-    "You don't have to be strong here.",
-    "You don't have to pretend here.",
-    "You can simply be yourself.",
-  ];
-
-  // Generate floating particles
-  useEffect(() => {
-    const newParticles = Array.from({ length: 15 }).map((_, i) => ({
-      id: i,
-      left: Math.random() * 100,
-      top: Math.random() * 100,
-      delay: Math.random() * 2,
-      duration: 6 + Math.random() * 4,
-      size: 4 + Math.random() * 8,
-    }));
-    setParticles(newParticles);
-  }, []);
+  const particles = INITIAL_PARTICLES;
+  const messages = SAFE_MESSAGES;
 
   // Cycle through messages
   useEffect(() => {
     const timer = setTimeout(() => {
-      setMessageIndex((prev) => (prev + 1) % messages.length);
+      setMessageIndex((prev) => (prev + 1) % SAFE_MESSAGES.length);
     }, 3500);
     return () => clearTimeout(timer);
   }, [messageIndex]);
@@ -66,7 +64,7 @@ export default function SafePlace() {
             width: p.size,
             height: p.size,
             borderRadius: "50%",
-            background: `rgba(233, 30, 99, 0.${Math.floor(Math.random() * 5) + 2})`,
+            background: `rgba(233, 30, 99, ${p.opacity})`,
             zIndex: 1,
           }}
         />

@@ -2,35 +2,34 @@ import { useState, useEffect } from "react";
 import { Box, Typography, Container, Button } from "@mui/material";
 import { motion, AnimatePresence } from "framer-motion";
 
+const HUG_MESSAGES = [
+  "Everything will be okay.",
+  "I'm here.",
+  "Take your time.",
+  "You're not alone.",
+  "You're loved.",
+  "This will pass.",
+  "I believe in you.",
+  "You've got this.",
+];
+
+const HUG_HEARTS = Array.from({ length: 20 }).map((_, i) => ({
+  id: i,
+  left: ((i * 17 + 5) % 94) + 3,
+  duration: 3 + (i % 4) * 0.75,
+  delay: (i % 5) * 0.12,
+}));
+
 export default function HugSimulator() {
   const [isHugging, setIsHugging] = useState(false);
   const [messageIndex, setMessageIndex] = useState(0);
-  const [hearts, setHearts] = useState([]);
+  const hearts = isHugging ? HUG_HEARTS : [];
+  const messages = HUG_MESSAGES;
 
-  const messages = [
-    "Everything will be okay.",
-    "I'm here.",
-    "Take your time.",
-    "You're not alone.",
-    "You're loved.",
-    "This will pass.",
-    "I believe in you.",
-    "You've got this.",
-  ];
-
-  // Generate floating hearts
+  // Play heartbeat sound when hugging begins
   useEffect(() => {
     if (!isHugging) return;
 
-    const newHearts = Array.from({ length: 20 }).map((_, i) => ({
-      id: i,
-      left: Math.random() * 100,
-      duration: 3 + Math.random() * 3,
-      delay: Math.random() * 0.5,
-    }));
-    setHearts(newHearts);
-
-    // Play heartbeat sound
     try {
       const audioContext = new (window.AudioContext || window.webkitAudioContext)();
       const playHeartbeat = () => {
@@ -54,8 +53,8 @@ export default function HugSimulator() {
         }
       };
       playHeartbeat();
-    } catch (e) {
-      console.log("Audio not available");
+    } catch {
+      // Web Audio unavailable
     }
   }, [isHugging]);
 
@@ -63,7 +62,7 @@ export default function HugSimulator() {
   useEffect(() => {
     if (!isHugging) return;
     const timer = setTimeout(() => {
-      setMessageIndex((prev) => (prev + 1) % messages.length);
+      setMessageIndex((prev) => (prev + 1) % HUG_MESSAGES.length);
     }, 2500);
     return () => clearTimeout(timer);
   }, [messageIndex, isHugging]);

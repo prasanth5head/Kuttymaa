@@ -2,29 +2,65 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>For My Lovely Girlfriend ❤️</title>
-    <!-- Google Analytics 4 integration: add your real Measurement ID in the env file or Netlify settings. -->
+    <meta name="description" content="Kuttymaa — A romantic personal PWA with gallery memories, videos, music player, handwritten poems, notes, and games crafted by Prasanth." />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#d81b60" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1a0b1f" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Kuttymaa" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>Kuttymaa ❤️ — Our Love Universe</title>
+    <!-- Google Analytics 4 integration: measurement ID injected via VITE_GA_MEASUREMENT_ID -->
     <script>
-      window.__GA4_MEASUREMENT_ID__ = window.__GA4_MEASUREMENT_ID__ || "%VITE_GA_MEASUREMENT_ID%" || "";
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        window.dataLayer.push(arguments);
-      }
-      window.gtag = gtag;
+      (function () {
+        var rawId = window.__GA4_MEASUREMENT_ID__ || "%VITE_GA_MEASUREMENT_ID%" || "";
+        var isPlaceholder = rawId.indexOf("%VITE_") === 0 || rawId.indexOf("REPLACE_WITH_YOUR") !== -1;
+        var validId = rawId && rawId.indexOf("G-") === 0 && !isPlaceholder ? rawId : "";
+        window.__GA4_MEASUREMENT_ID__ = validId;
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = window.gtag || function () {
+          window.dataLayer.push(arguments);
+        };
+        if (!validId) return;
 
-      const measurementId = window.__GA4_MEASUREMENT_ID__;
-      const hasRealMeasurementId = Boolean(measurementId && measurementId.startsWith("G-") && !measurementId.includes("REPLACE_WITH_YOUR"));
+        var isLocalDev = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
+        var hasOptedOut = false;
+        try {
+          hasOptedOut = window.localStorage.getItem("kuttymaa_ga_consent") === "declined";
+        } catch (_err) {}
 
-      if (hasRealMeasurementId) {
-        const gtagScript = document.createElement("script");
-        gtagScript.async = true;
-        gtagScript.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
-        document.head.appendChild(gtagScript);
-        gtag("js", new Date());
-        gtag("config", measurementId, { send_page_view: false });
-      }
+        if (hasOptedOut) {
+          window["ga-disable-" + validId] = true;
+          return;
+        }
+
+        if (!document.querySelector('script[data-ga4-id="' + validId + '"]')) {
+          var gtagScript = document.createElement("script");
+          gtagScript.async = true;
+          gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(validId);
+          gtagScript.setAttribute("data-ga4-id", validId);
+          gtagScript.onload = function () {
+            window.__GA4_SCRIPT_LOADED__ = true;
+          };
+          gtagScript.onerror = function () {
+            window.__GA4_SCRIPT_ERROR__ = true;
+          };
+          document.head.appendChild(gtagScript);
+        }
+
+        window.gtag("js", new Date());
+        window.gtag("config", validId, {
+          send_page_view: false,
+          anonymize_ip: true,
+          transport_type: "beacon",
+          debug_mode: isLocalDev,
+          traffic_type: isLocalDev ? "internal" : "production"
+        });
+        window.__GA4_INITIALIZED__ = true;
+      })();
     </script>
     <!-- Preconnect to Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -37,4 +73,3 @@
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
-

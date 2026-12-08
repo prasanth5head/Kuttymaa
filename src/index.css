@@ -4,7 +4,6 @@ body {
   font-family: 'Outfit', 'Inter', 'Roboto', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: #ff9a9e;
 }
 
 #root {

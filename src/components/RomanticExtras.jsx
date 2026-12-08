@@ -16,11 +16,7 @@ import FavoriteIcon from "@mui/icons-material/Favorite";
 import LockIcon from "@mui/icons-material/Lock";
 import MenuBookIcon from "@mui/icons-material/MenuBook";
 import NotificationsActiveIcon from "@mui/icons-material/NotificationsActive";
-import SentimentSatisfiedAltIcon from "@mui/icons-material/SentimentSatisfiedAlt";
-import SentimentDissatisfiedIcon from "@mui/icons-material/SentimentDissatisfied";
-import SentimentVeryDissatisfiedIcon from "@mui/icons-material/SentimentVeryDissatisfied";
 import HeartBrokenIcon from "@mui/icons-material/HeartBroken";
-import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import CloseIcon from "@mui/icons-material/Close";
 import LockOpenIcon from "@mui/icons-material/LockOpen";
 
@@ -196,7 +192,7 @@ function RomanticExtras() {
         </Typography>
         <Grid container spacing={3}>
           {MOMENT_CARDS.map((item, index) => (
-            <Grid item xs={12} sm={6} key={index}>
+            <Grid size={{ xs: 12, sm: 6 }} key={index}>
               <Card
                 sx={{
                   p: 4,
@@ -280,7 +276,7 @@ function RomanticExtras() {
           {LOCKED_MEMORIES.map((item, index) => {
             const locked = index >= unlockedCount;
             return (
-              <Grid item xs={12} sm={6} key={index}>
+              <Grid size={{ xs: 12, sm: 6 }} key={index}>
                 <Card
                   sx={{
                     p: 4,
@@ -324,7 +320,7 @@ function RomanticExtras() {
         </Typography>
         <Grid container spacing={2}>
           {MOOD_OPTIONS.map((mood) => (
-            <Grid item xs={12} sm={6} md={3} key={mood.id}>
+            <Grid size={{ xs: 12, sm: 6, md: 3 }} key={mood.id}>
               <Button
                 fullWidth
                 onClick={() => setActiveMood(mood)}
@@ -412,7 +408,7 @@ function RomanticExtras() {
         </Typography>
         <Grid container spacing={3}>
           {HIDDEN_NOTES.map((item, index) => (
-            <Grid item xs={12} sm={6} key={index}>
+            <Grid size={{ xs: 12, sm: 6 }} key={index}>
               <Card
                 onClick={() => setHiddenActive((prev) => prev.map((value, i) => (i === index ? !value : value)))}
                 sx={{
